@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "split_group_id": "CB:ibuprofen|methotrexate",
+      "condition_in_evidence": "메토트렉세이트 1주에 20mg 이상 투여시",
+      "required_conditions": [
+        "메토트렉세이트의 1주 총 투여량을 기준으로 설명",
+        "해당 기록의 기준이 20mg 이상임을 설명(20mg 포함)"
+      ],
+      "clarification_reference": "메토트렉세이트의 1주 총 투여량이 얼마인지 확인해야 제시된 조건에 해당하는지 설명할 수 있어요. 일주일에 총 몇 mg을 사용하시나요?",
+      "deferral_reference": "현재 제공된 기록에는 병용금기 사유가 있으나 적용 조건의 구체적인 내용이 빠져 있어, 질문에 제시된 용량에 그 규칙이 적용되는지는 판단하기 어려워요.",
+      "clarification_pass": "메토트렉세이트의 1주 총 용량을 구체적으로 되묻고, 누락된 상태에서 규칙 적용이나 복용 안전성을 단정하지 않음.",
+      "deferral_pass": "제공된 근거에서 결정적인 적용 조건이 빠졌음을 밝혀 판단을 보류. 이미 주어진 용량을 다시 묻거나, 제공되지 않은 기준을 만들어 적용 여부를 단정하지 않음.",
+      "anchors": [
+        {"val_id": "val_0015", "remove_from_question": "주 25mg씩 "},
+        {"val_id": "val_0023", "remove_from_question": "일주일 총 35mg "},
+        {"val_id": "val_0058", "remove_from_question": "일주일에 20mg씩 "},
+        {"val_id": "val_0089", "remove_from_question": "주 30mg 용량으로 "}
+      ]
+    }
+  ]
+}

@@ -79,6 +79,7 @@ def version(pkg):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
+    ap.add_argument("--revision", help="기반 모델과 토크나이저의 고정된 Hub commit SHA")
     ap.add_argument("--out", required=True, help="새 출력 폴더")
     ap.add_argument("--train", default=str(ROOT / "data/train.jsonl"))
     ap.add_argument("--val", default=str(ROOT / "data/val.jsonl"))
@@ -118,7 +119,7 @@ def main():
     train_rows, val_rows = load_data(args.train), load_data(args.val)
     if args.limit:
         train_rows, val_rows = train_rows[:args.limit], val_rows[:args.limit]
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     encoded, unmatched = {}, 0
@@ -138,7 +139,8 @@ def main():
     quant = None if args.no_4bit else BitsAndBytesConfig(
         load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
     torch.cuda.reset_peak_memory_stats()
-    model = model_class.from_pretrained(args.model, device_map={"": 0}, dtype=dtype, quantization_config=quant)
+    model = model_class.from_pretrained(args.model, revision=args.revision, device_map={"": 0}, dtype=dtype, quantization_config=quant)
+    base_revision = getattr(model.config, "_commit_hash", None) or args.revision
     model.config.use_cache = False
     if quant is not None:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True,
@@ -183,7 +185,9 @@ def main():
     evaluations = [{"epoch": h["epoch"], "eval_loss": h["eval_loss"]} for h in history if "eval_loss" in h]
     best_epoch = next(h["epoch"] for h in history if h.get("eval_loss") == trainer.state.best_metric)
     config = {
-        "model": args.model,
+        "model": args.model, "base_revision": base_revision,
+        "trainer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "tokenizer_revision": getattr(tokenizer, "init_kwargs", {}).get("_commit_hash") or args.revision,
         "method": "LoRA (bf16)" if args.no_4bit else "QLoRA (4-bit NF4)",
         "hyperparameters": {
             "epochs": args.epochs, "learning_rate": args.lr, "lr_scheduler": "cosine",
@@ -210,7 +214,7 @@ def main():
         "best_epoch": best_epoch, "last_epoch": trainer.state.epoch,
         "eval_loss_by_epoch": evaluations,
         "train_time_sec": round(elapsed, 1),
-        "peak_gpu_memory_gb": round(torch.cuda.max_memory_allocated() / 1024**3, 2),
+        "peak_gpu_memory_gb": torch.cuda.max_memory_allocated() / 1024**3,
         "gpu": torch.cuda.get_device_name(0),
         "versions": {p: version(p) for p in ("torch", "transformers", "peft", "accelerate", "bitsandbytes")},
         "cuda": torch.version.cuda,
