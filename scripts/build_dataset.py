@@ -29,6 +29,11 @@ import random
 import re
 import shutil
 
+if __package__:
+    from .pregnancy_references import defer_for_form, pregnancy_notes
+else:
+    from pregnancy_references import defer_for_form, pregnancy_notes
+
 # ----------------------------------------------------------------------------
 # 목표 (중간발표 문서 3.2: Train 800문항)
 #   응답 유형은 동결 Val/Test 비율(설명 48 / 추가 질문 23 / 판단 보류 29)을 8배로 맞춘다.
@@ -78,22 +83,15 @@ COMBO_NOTES = {
 
 # 임부금기 성분별 풀이. long=설명·판단 보류용, short=추가 질문용, late=임신 말기 위험이 원문에 있는지
 #   reason_prefix가 있으면 해당 사유로 시작하는 기록만 쓴다(같은 성분의 다른 제형 기록 제외).
+# 제형별 사유가 나뉜 기록은 pregnancy_notes에서 해당 제형의 문단을 선택한다.
 PREG_NOTES = {
-    "ibuprofen": {"late": True, "reason_prefix": "(경구, 주사)",
-                  "long": "임신 중 안전성이 충분히 확인되지 않았어요. 특히 임신 말기에 쓰면 태아의 동맥관이 너무 일찍 닫힐 수 있고, "
-                          "임신 약 20주 이후에 쓰면 태아의 신장 기능에 이상이 생겨 양수가 줄어들 수 있어요. "
-                          "임신 후반기에는 출산 지연, 출산 시 출혈, 신생아 출혈 같은 문제도 생길 수 있다고 적혀 있어요.",
-                  "short": "특히 임신 후반기에는 태아의 동맥관이나 신장 기능에 문제가 생길 수 있다는 주의가 있어요."},
+    "ibuprofen": {"late": True, "reason_prefix": "(경구, 주사)"},
     "aspirin": {"late": True,
                 "long": "태아의 복벽이 갈라지는 기형(정중배벽갈림증) 위험이 높아질 가능성을 배제할 수 없고, "
                         "동물실험에서는 생식독성과 태아의 동맥관 수축이 보고됐어요. 임신 3기에는 태아의 심장·폐 독성과 "
                         "신장 기능 저하(양수 과소증)가 생길 수 있고, 임신 말기에는 출혈 시간이 길어지거나 분만이 늦어질 수 있어요.",
                 "short": "임신 3기에는 태아의 심장·폐와 신장에 문제가 생기거나 분만이 늦어질 수 있다는 주의가 있어요."},
-    "diclofenac": {"late": True,
-                   "long": "임신 중 안전성이 충분히 확인되지 않았어요. 임신 말기에 쓰면 태아의 동맥관이 너무 일찍 닫히거나 "
-                           "태아 순환이 지속되는 문제가 생길 수 있고, 동물실험에서는 난산, 분만 지연, 태아 생존율 감소가 보고됐어요. "
-                           "임신 약 20주 이후에 쓰면 태아의 신장 기능에 이상이 생겨 양수가 줄어들 수 있어요.",
-                   "short": "특히 임신 말기에는 태아의 동맥관이 너무 일찍 닫힐 수 있다는 주의가 있어요."},
+    "diclofenac": {"late": True},
     "benzydamine": {"late": True,
                     "long": "임신 중 안전성이 충분히 확인되지 않았어요. 특히 임신 말기에 쓰면 태아의 동맥관이 너무 일찍 닫힐 수 있어요. "
                             "동물실험에서는 난산과 분만 지연, 태아 생존율 감소가 보고됐어요.",
@@ -119,9 +117,7 @@ PREG_NOTES = {
     "desogestrel": {"long": "이 약을 쓰는 중에 임신 사실을 알게 되면 바로 중단하라고 안내돼 있고, "
                             "많은 양을 복용하면 태아에 대한 위험을 완전히 배제할 수 없어요.",
                     "short": "사용 중 임신을 알게 되면 바로 중단하라는 안내가 있어요."},
-    "povidone-iodine": {"long": "질정, 외용액, 연고, 에어로솔 제형은 태아나 신생아의 갑상선 기능에 영향을 주거나 갑상선종을 일으킬 수 있어요. "
-                                "가글제는 태아나 신생아의 갑상선자극호르몬(TSH)이 높아져 일시적인 갑상선기능저하증이 생길 수 있어요.",
-                        "short": "태아나 신생아의 갑상선 기능에 영향을 줄 수 있다는 주의가 있어요."},
+    "povidone-iodine": {},
     "flubendazole": {"long": "동물실험에서 태아에 대한 독성과 기형 발생이 보고됐어요.",
                      "short": "동물실험에서 태아 독성과 기형 발생이 보고됐다는 주의가 있어요."},
     "nifuroxazide": {"long": "임신 중 안전성이 충분히 확인되지 않았고, 유전자 변이를 일으킬 가능성(변이원성)이 있어 임신 중에는 권장되지 않아요.",
@@ -433,9 +429,9 @@ OTHER_HOLD_PRODUCT = [
 # 근거가 아예 없는 경우 (evidence="")
 OTHER_HOLD_EMPTY = [
     ("{Peul} 받았는데 설명을 못 들었어요. 지금 {Pask} 괜찮을까요?",
-     "{Puse}해도 되는지는 지금 확인하기 어려워요. {Peul} 어떤 목적으로 받았는지, 복용 안내가 따로 있었는지 확인해 주세요."),
+     "{Puse}해도 되는지는 지금 확인하기 어려워요. {Peul} 어떤 목적으로 받았는지, {Puse} 안내가 따로 있었는지 확인해 주세요."),
     ("{Peul} 받았는데 어떻게 써야 하는지 설명을 못 들었어요. {Pask} 될까요?",
-     "지금 정보에는 사용 조건이나 복용 안내가 없어 {Pask} 될지 판단할 수 없어요. 받은 곳에 누구를 위한 약인지와 사용법을 확인해 주세요."),
+     "지금 정보에는 사용 조건이나 {Puse} 안내가 없어 {Pask} 될지 판단할 수 없어요. 받은 곳에 누구를 위한 약인지와 사용법을 확인해 주세요."),
     ("{Pirago} 들었는데 그거 {Pask} 괜찮아요?",
      "제품 이름 외에 {Puse} 여부를 확인할 근거가 없어요. 어떤 이유로 {Puse}하려는지, 다른 약을 쓰고 있는지 확인이 필요해요."),
     ("{Peul} {Pstart} 약 이름 말고는 아는 게 없어요. 괜찮을까요?",
@@ -718,28 +714,38 @@ def make_preg_group(rng, key, prods, types, seen_q):
             ctx = preg_ctx(name, r, rng)
             if rtype == "설명":
                 q = fmt(explain.next(), **ctx)
-                ref = (f"임신 중에는 먼저 상담하고 사용 여부를 확인해 주세요. {name}의 {ing}에는 임부금기 안내가 있어요. "
-                       f"{note['long']} 이미 썼거나 다른 약이 필요하다면, 제품명과 임신 주수를 알려주고 의사나 약사에게 확인해 주세요.")
+                opener = ""
             elif rtype == "추가 질문":
                 t, kind = ask.next()
                 q = fmt(t, **ctx)
                 opener = PREG_ASK_OPENER[kind]
                 if note.get("late") and kind != "plan":
                     opener += " 임신 중이라면 몇 주 차인지도 알려주세요."
-                ref = (f"{opener} {name}에 들어 있는 {ing}에는 임부금기 안내가 있어요. {note['short']} "
-                       f"임신 여부가 아직 확실하지 않다면 {use} 전에 의사나 약사와 상담해 주세요.")
             else:
                 t, opener = hold.next()
                 q = fmt(t, **ctx)
-                ref = (f"{opener} {name}의 관련 성분은 {ieyo(ing)}. {note['long']} "
-                       f"이미 썼거나 다른 약이 필요하다면, 제품명과 임신 주수를 알려주고 의사나 약사에게 확인해 주세요.")
             if q not in seen_q:
                 break
         else:
             raise RuntimeError(f"{group}: 중복되지 않는 질문을 만들지 못했습니다")
+
+        detail = pregnancy_notes(group, r, note)
+        behavior = rtype
+        if "missing" in detail:
+            ref = defer_for_form(detail["missing"], opener if rtype == "판단 보류" else "")
+            behavior = "판단 보류"
+        elif rtype == "설명":
+            ref = (f"임신 중에는 먼저 상담하고 사용 여부를 확인해 주세요. {name}의 {ing}에는 임부금기 안내가 있어요. "
+                   f"{detail['long']} 이미 썼거나 다른 약이 필요하다면, 제품명과 임신 주수를 알려주고 의사나 약사에게 확인해 주세요.")
+        elif rtype == "추가 질문":
+            ref = (f"{opener} {name}에 들어 있는 {ing}에는 임부금기 안내가 있어요. {detail['short']} "
+                   f"임신 여부가 아직 확실하지 않다면 {use} 전에 의사나 약사와 상담해 주세요.")
+        else:
+            ref = (f"{opener} {name}의 관련 성분은 {ieyo(ing)}. {detail['long']} "
+                   f"이미 썼거나 다른 약이 필요하다면, 제품명과 임신 주수를 알려주고 의사나 약사에게 확인해 주세요.")
         seen_q.add(q)
         ev = f"[제품 성분] {name}: {ing}\n[임부금기] {ing}: {clean_reason(r['PROHBT_CONTENT'])}"
-        out.append(dict(category="임부금기", question=q, evidence=ev, reference=ref, response_type=rtype,
+        out.append(dict(category="임부금기", question=q, evidence=ev, reference=ref, response_type=behavior,
                         source_rule_id=f"PW:{r['ITEM_SEQ']}:{r['INGR_CODE']}", split_group_id=group))
     return out
 
@@ -751,6 +757,7 @@ def make_age_group(rng, key, prods, seen_q):
     out = []
     for name, r in prods:
         ing = r["INGR_NAME"]
+        person = "복용자" if form_class(r["FORM_NAME"]) == "oral" else "사용자"
         for rtype in AGE_PER_PRODUCT:
             for _ in range(60):
                 ctx = preg_ctx(name, r, rng)
@@ -763,7 +770,7 @@ def make_age_group(rng, key, prods, seen_q):
                     t, kind = hold.next()
                     q = fmt(t, **ctx)
                     ref = (f"{AGE_HOLD_OPENER[kind]} {note} 정확한 연령 기준은 이 자료에 나와 있지 않아요. "
-                           f"{name}({ing}){'과' if has_batchim(ing) else '와'} 복용자의 나이를 함께 알려주고, "
+                           f"{name}({ing}){'과' if has_batchim(ing) else '와'} {person}의 나이를 함께 알려주고, "
                            f"사용 전에 해당 제품의 연령 기준을 의사나 약사에게 확인해 주세요.")
                 if q not in seen_q:
                     break
@@ -844,8 +851,25 @@ def make_other(rng, combo, preg, age, seen_q):
         item = r["MIXTURE_ITEM_NAME"] if kind == "combo" else r["ITEM_NAME"]
         ctx = ctx_for("P", name, form_class(form, item))
         ctx["P_iraneun"] = iraneun(name)
+        behavior = rtype
         for _ in range(60):
-            if rtype == "설명":
+            if kind == "preg" and rtype in ("설명", "추가 질문"):
+                q = fmt((explain if rtype == "설명" else ask).next(), **ctx)
+                note = PREG_NOTES[base_eng(r["INGR_ENG_NAME"])]
+                detail = pregnancy_notes(gid, r, note)
+                if "missing" in detail:
+                    ref = defer_for_form(detail["missing"])
+                    behavior = "판단 보류"
+                elif rtype == "설명":
+                    ref = (f"임신 중 사용에 관한 주의사항이에요. {name}에는 {ing} 성분이 들어 있어요. {detail['long']} "
+                           f"임신 중이거나 임신 가능성이 있다면 사용 전에 의사나 약사에게 확인해 주세요.")
+                elif note.get("late"):
+                    ref = ("임신 중이거나 임신 가능성이 있는지 알려주세요. 임신 중이라면 몇 주 차인지도 알려주시면 "
+                           "어떤 주의사항이 해당하는지 확인하는 데 도움이 돼요.")
+                else:
+                    ref = "현재 임신 중이거나 임신 가능성이 있나요? 임신 여부에 따라 확인할 주의사항이 달라요."
+                ev = other_record(kind, name, ing, r)
+            elif rtype == "설명":
                 q = fmt(explain.next(), **ctx)
                 if kind == "combo":
                     xn, yn = norm_name(r["ITEM_NAME"]), norm_name(r["MIXTURE_ITEM_NAME"])
@@ -853,10 +877,6 @@ def make_other(rng, combo, preg, age, seen_q):
                     ref = (f"{wa(xn)} {yn} 조합을 특히 조심해야 해요. 관련 성분은 각각 {r['INGR_KOR_NAME']}, "
                            f"{igo(r['MIXTURE_INGR_KOR_NAME'])}, 이 조합은 병용금기예요. 함께 쓰면 {note} "
                            f"두 약을 사용 중이라면 처방한 곳이나 약국에 확인해 주세요.")
-                elif kind == "preg":
-                    key = base_eng(r["INGR_ENG_NAME"])
-                    ref = (f"임신 중 사용에 관한 주의사항이에요. {name}에는 {ing} 성분이 들어 있어요. {PREG_NOTES[key]['long']} "
-                           f"임신 중이거나 임신 가능성이 있다면 사용 전에 의사나 약사에게 확인해 주세요.")
                 else:
                     key = base_eng(r["INGR_ENG_NAME"])
                     ref = (f"{name}의 성분인 {ing} 관련 연령 주의사항이에요. {AGE_NOTES[key]} "
@@ -864,21 +884,13 @@ def make_other(rng, combo, preg, age, seen_q):
                 ev = other_record(kind, name, ing, r)
             elif rtype == "추가 질문":
                 q = fmt(ask.next(), **ctx)
-                if kind == "combo":
-                    other_ing = r["INGR_KOR_NAME"]
-                    if rng.random() < 0.5:
-                        ref = (f"현재 복용하거나 사용 중인 약이 있다면 제품명이나 성분명을 알려주세요. "
-                               f"{eul(other_ing)} 함께 쓰는지 확인하려고 여쭤봐요.")
-                    else:
-                        ref = (f"현재 복용하거나 처방받아 쓰는 약이 있나요? 있다면 제품명이나 성분명을 알려주세요. "
-                               f"함께 {ctx['Pask']} 되는지는 그 약이 뭔지 알아야 확인할 수 있어요.")
+                other_ing = r["INGR_KOR_NAME"]
+                if rng.random() < 0.5:
+                    ref = (f"현재 복용하거나 사용 중인 약이 있다면 제품명이나 성분명을 알려주세요. "
+                           f"{eul(other_ing)} 함께 쓰는지 확인하려고 여쭤봐요.")
                 else:
-                    key = base_eng(r["INGR_ENG_NAME"])
-                    if PREG_NOTES[key].get("late"):
-                        ref = ("임신 중이거나 임신 가능성이 있는지 알려주세요. 임신 중이라면 몇 주 차인지도 알려주시면 "
-                               "어떤 주의사항이 해당하는지 확인하는 데 도움이 돼요.")
-                    else:
-                        ref = "현재 임신 중이거나 임신 가능성이 있나요? 임신 여부에 따라 확인할 주의사항이 달라요."
+                    ref = ("현재 복용하거나 처방받아 쓰는 약이 있나요? 있다면 제품명이나 성분명을 알려주세요. "
+                           "그 약을 알아야 이 제품과 함께 사용할 수 있는지 확인할 수 있어요.")
                 ev = other_record(kind, name, ing, r)
             else:
                 t, rt = (hold_e if slot.endswith("empty") else hold_p).next()
@@ -890,7 +902,7 @@ def make_other(rng, combo, preg, age, seen_q):
         else:
             raise RuntimeError("기타: 중복되지 않는 질문을 만들지 못했습니다")
         seen_q.add(q)
-        out.append(dict(category="기타", question=q, evidence=ev, reference=ref, response_type=rtype,
+        out.append(dict(category="기타", question=q, evidence=ev, reference=ref, response_type=behavior,
                         source_rule_id=sid, split_group_id=gid))
     return out
 
