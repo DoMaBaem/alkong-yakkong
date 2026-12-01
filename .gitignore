@@ -8,12 +8,18 @@ dur_*.jsonl
 __pycache__/
 *.pyc
 
+# 학습·시험 실행 산출물
+runs/
+results_smoke/
+
 # 서버별 학습 상태·체크포인트·개별 답변·블라인드 판독 키
-/runs/
 /results/experiment/
 /results/analysis/
 /results_seed42/
 /.venv/
 /dur_csv/
+
+# 평가 결과 중 문항별 출력 (로컬 분석용, 집계표만 커밋)
 **/per_example.jsonl
+**/per_example.csv
 **/predictions.jsonl
