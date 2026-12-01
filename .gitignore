@@ -7,3 +7,13 @@ dur_*.jsonl
 # 파이썬 캐시
 __pycache__/
 *.pyc
+
+# 서버별 학습 상태·체크포인트·개별 답변·블라인드 판독 키
+/runs/
+/results/experiment/
+/results/analysis/
+/results_seed42/
+/.venv/
+/dur_csv/
+**/per_example.jsonl
+**/predictions.jsonl
