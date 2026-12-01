@@ -7,3 +7,12 @@ dur_*.jsonl
 # 파이썬 캐시
 __pycache__/
 *.pyc
+
+# 학습·시험 실행 산출물
+runs/
+results_smoke/
+
+# 평가 결과 중 문항별 출력 (로컬 분석용, 집계표만 커밋)
+results/**/predictions.jsonl
+results/**/per_example.csv
+results/**/per_example.jsonl
