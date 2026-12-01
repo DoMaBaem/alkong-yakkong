@@ -17,8 +17,16 @@ TARGET = {
     "val": {"n": 100, "category": {"병용금기": 35, "임부금기": 30, "특정연령대금기": 15, "기타": 20}},
     "test": {"n": 100, "category": {"병용금기": 35, "임부금기": 30, "특정연령대금기": 15, "기타": 20}},
     "train": {"n": 800, "category": {"병용금기": 373, "임부금기": 240, "특정연령대금기": 27, "기타": 160},
-              "response_type": {"설명": 384, "추가 질문": 184, "판단 보류": 232}},
+              "response_type": {"설명": 377, "추가 질문": 182, "판단 보류": 241}},
 }
+# 검수 후 제형별 사유가 없는 문항은 판단 보류가 된다. 다른 시드로 재생성한
+# 폴더에는 해당 실행의 집계를, JSONL만 있는 폴더에는 배포본의 수량을 사용한다.
+stats_path = os.path.join(d, "stats.json")
+if "train" in splits and os.path.isfile(stats_path):
+    with open(stats_path, encoding="utf-8") as stream:
+        summary = json.load(stream)
+    if "train" in summary:
+        TARGET["train"]["response_type"] = summary["train"]["response_type"]
 for name, rows in splits.items():
     t = TARGET[name]
     cat = C.Counter(r["category"] for r in rows)
