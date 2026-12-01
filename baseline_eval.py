@@ -76,6 +76,9 @@ def load_data(path):
             if not isinstance(value, str) or (not value.strip() and key != "evidence"):
                 raise ValueError(f"레코드 {index}: {key} 필드를 확인하세요.")
             item[key] = value.strip()
+        for key in ("split_group_id", "source_rule_id"):
+            if key in row:
+                item[key] = row[key]
         response_type = row.get("response_type")
         if response_type is not None:
             if not isinstance(response_type, str):
@@ -117,17 +120,42 @@ class Generator:
         if not torch.cuda.is_available():
             raise RuntimeError("4-bit 생성을 위해 CUDA GPU 런타임을 선택하세요.")
         self.torch = torch
-        self.is_qwen35 = "qwen3.5" in name.lower()
-        self.tokenizer = AutoTokenizer.from_pretrained(name, revision=revision)
+        self.base_model_name = str(name)
+        self.adapter = None
+        adapter_dir = Path(name)
+        adapter_config = adapter_dir / "adapter_config.json"
+        if adapter_config.is_file():
+            config = json.loads(adapter_config.read_text(encoding="utf-8"))
+            self.base_model_name = config["base_model_name_or_path"]
+            if not self.base_model_name or config.get("peft_type") != "LORA":
+                raise ValueError(f"지원하지 않는 어댑터 설정: {adapter_config}")
+            training_config = adapter_dir.parent / "train_config.json"
+            if training_config.is_file():
+                trained = json.loads(training_config.read_text(encoding="utf-8"))
+                if trained["model"] != self.base_model_name:
+                    raise ValueError(f"학습 설정과 어댑터의 기반 모델이 다릅니다: {adapter_dir}")
+                if revision and trained.get("base_revision") and revision != trained["base_revision"]:
+                    raise ValueError(f"어댑터의 학습 revision이 평가 설정과 다릅니다: {adapter_dir}")
+                revision = revision or trained.get("base_revision")
+            revision = revision or config.get("revision")
+            self.adapter = str(adapter_dir)
+        self.is_qwen35 = "qwen3.5" in self.base_model_name.lower()
+        tokenizer_path = (self.adapter if self.adapter and (adapter_dir / "tokenizer_config.json").is_file()
+                          else self.base_model_name)
+        self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_path,
+                                                       revision=None if tokenizer_path == self.adapter else revision)
         model_class = AutoModelForImageTextToText if self.is_qwen35 else AutoModelForCausalLM
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         self.model = model_class.from_pretrained(
-            name, revision=revision, device_map={"": 0}, dtype=dtype,
+            self.base_model_name, revision=revision, device_map={"": 0}, dtype=dtype,
             quantization_config=BitsAndBytesConfig(
                 load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype,
             ),
         ).eval()
         self.revision = getattr(self.model.config, "_commit_hash", None) or revision
+        if self.adapter:
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(self.model, self.adapter, is_trainable=False).eval()
         self.dtype = str(dtype)
 
     def __call__(self, instruction, payload, budget):
@@ -242,6 +270,7 @@ def evaluate(path, output, *, split="validation", models=None, judge_name=JUDGE,
     metadata = dict(split=split, demo=demo, limit=limit, sample_count=len(rows),
                     seed=None if demo else seed,
                     dataset_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+                    evaluator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                     models=models, judge=judge_name, encoder=encoder, max_new_tokens=max_new_tokens,
                     judge_tokens=judge_tokens, quantization="4-bit NF4", decoding="greedy",
                     answer_prompt=ANSWER_PROMPT, extraction_prompt=EXTRACT, verification_prompt=VERIFY,
@@ -252,6 +281,8 @@ def evaluate(path, output, *, split="validation", models=None, judge_name=JUDGE,
         if model is not None:
             metadata["revisions"][name] = model.revision
             metadata["compute_dtype"][name] = model.dtype
+            if model.adapter:
+                metadata.setdefault("adapters", {})[name] = model.base_model_name
         for i, row in enumerate(rows):
             if demo:
                 prediction = row["reference"] if (i + models.index(name)) % 3 else ""
@@ -303,6 +334,8 @@ def evaluate(path, output, *, split="validation", models=None, judge_name=JUDGE,
             row.update(deferral_success=success, deferral_status=status, judge_deferral=raw)
         del judge
         empty_cache()
+        import torch
+        metadata["gpu"] = torch.cuda.get_device_name(0)
         for package in ("torch", "transformers", "bitsandbytes", "bert-score", "pandas", "matplotlib"):
             metadata["versions"][package] = importlib.metadata.version(package)
     (output / "run_config.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -317,7 +350,7 @@ def report(predictions, output, split, demo):
     for metric in ("rouge_l", "bertscore_f1", "faithfulness", "deferral_success"):
         frame[metric] = pd.to_numeric(frame[metric])
     frame.to_csv(output / "per_example.csv", index=False, encoding="utf-8-sig", na_rep="N/A")
-    frame.to_json(output / "per_example.jsonl", orient="records", lines=True, force_ascii=False)
+    frame.to_json(output / "per_example.jsonl", orient="records", lines=True, force_ascii=False, double_precision=15)
 
     def summarize(grouping):
         return frame.groupby(grouping, sort=False).agg(
@@ -341,7 +374,8 @@ def report(predictions, output, split, demo):
     overall.to_csv(output / "overall.csv", index=False, encoding="utf-8-sig", na_rep="N/A")
     response_types.to_csv(output / "by_response_type.csv", index=False, encoding="utf-8-sig", na_rep="N/A")
     fig, axes = plt.subplots(1, len(METRIC_LABELS), figsize=(15, 4), constrained_layout=True)
-    model_labels = [name.split("/")[-1] for name in overall["model"]]
+    model_paths = [Path(name) for name in overall["model"]]
+    model_labels = [p.parent.name if p.name == "adapter" else p.name for p in model_paths]
     for ax, (metric, title) in zip(axes, METRIC_LABELS.items()):
         plotted = overall[metric].notna()
         bars = ax.bar(overall.index[plotted], overall.loc[plotted, metric], color="#287b8e")
@@ -351,7 +385,8 @@ def report(predictions, output, split, demo):
         ax.set_title(title)
         if not plotted.any():
             ax.text(0.5, 0.5, "No scores", ha="center", transform=ax.transAxes)
-    label = "DEMO / synthetic responses" if demo else f"Baseline / {split}"
+    title = "Fine-tuned" if any((p / "adapter_config.json").is_file() for p in model_paths) else "Baseline"
+    label = "DEMO / synthetic responses" if demo else f"{title} / {split}"
     fig.suptitle(label)
     fig.savefig(output / "overall.png", dpi=180)
     plt.close(fig)

@@ -4,7 +4,11 @@ torchvision
 transformers>=5.2,<6
 accelerate
 bitsandbytes
+peft>=0.20.0
 bert-score
 pandas
 matplotlib
 Pillow
+numpy
+safetensors
+huggingface-hub
