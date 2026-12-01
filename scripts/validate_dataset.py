@@ -85,3 +85,4 @@ for name, rows in splits.items():
     print(name, "유형x응답:", dict(sorted(C.Counter((r['category'], r['response_type']) for r in rows).items())))
 print("오류", len(errs))
 for e in errs[:40]: print(" -", e)
+sys.exit(bool(errs))
