@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "baseline": "https://github.com/DoMaBaem/alkong-yakkong/pull/10/files — results/baseline-server-seed42/validation/by_category.csv",
+    "training_and_paired": "Final project report, Sections 7 and 8.2 (seed 42). Rounded reported validation summary values, not per-item evaluation or raw training logs."
+  },
+  "paired_faithfulness": [
+    {
+      "a": "Kanana r32",
+      "b": "Kanana r8",
+      "n": 87,
+      "a_score": 0.966,
+      "b_score": 0.952
+    },
+    {
+      "a": "Qwen r32",
+      "b": "Qwen r8",
+      "n": 91,
+      "a_score": 0.931,
+      "b_score": 0.898
+    },
+    {
+      "a": "Kanana r32",
+      "b": "Qwen r32",
+      "n": 89,
+      "a_score": 0.96,
+      "b_score": 0.941
+    }
+  ],
+  "training": [
+    {
+      "model": "Kanana",
+      "rank": 8,
+      "epochs": 4,
+      "total_min": 18.7,
+      "epoch_min": 4.7,
+      "gpu_gib": 4.25,
+      "trainable_m": 13.5,
+      "best_epoch": 2,
+      "min_val_loss": 0.937,
+      "faithfulness": 0.954
+    },
+    {
+      "model": "Kanana",
+      "rank": 16,
+      "epochs": 4,
+      "total_min": 18.7,
+      "epoch_min": 4.7,
+      "gpu_gib": 4.45,
+      "trainable_m": 27.0,
+      "best_epoch": 2,
+      "min_val_loss": 0.942,
+      "faithfulness": 0.928
+    },
+    {
+      "model": "Kanana",
+      "rank": 32,
+      "epochs": 3,
+      "total_min": 14.3,
+      "epoch_min": 4.8,
+      "gpu_gib": 4.86,
+      "trainable_m": 54.0,
+      "best_epoch": 1,
+      "min_val_loss": 0.911,
+      "faithfulness": 0.957
+    },
+    {
+      "model": "Qwen",
+      "rank": 8,
+      "epochs": 5,
+      "total_min": 30.9,
+      "epoch_min": 6.2,
+      "gpu_gib": 5.31,
+      "trainable_m": 8.4,
+      "best_epoch": 3,
+      "min_val_loss": 0.713,
+      "faithfulness": 0.893
+    },
+    {
+      "model": "Qwen",
+      "rank": 16,
+      "epochs": 5,
+      "total_min": 31.0,
+      "epoch_min": 6.2,
+      "gpu_gib": 5.44,
+      "trainable_m": 16.8,
+      "best_epoch": 3,
+      "min_val_loss": 0.726,
+      "faithfulness": 0.884
+    },
+    {
+      "model": "Qwen",
+      "rank": 32,
+      "epochs": 3,
+      "total_min": 18.7,
+      "epoch_min": 6.2,
+      "gpu_gib": 5.69,
+      "trainable_m": 33.6,
+      "best_epoch": 1,
+      "min_val_loss": 0.704,
+      "faithfulness": 0.933
+    }
+  ]
+}
