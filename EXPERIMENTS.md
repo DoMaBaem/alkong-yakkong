@@ -101,7 +101,7 @@ python scripts/run_additional.py automatic
 python scripts/run_additional.py prepare-review
 ```
 
-첫 명령은 Test의 학습 전후 Faithfulness를 같은 ID끼리 연결해 그룹 단위 양측 대응 순열검정을 수행하고, 판단 보류 성공↔실패 전환을 집계한다. Validation·Test의 문항 길이 비교는 원천 유형별 그룹 수를 보존하며 세 p값에 Holm 보정을 적용한다. 여섯 어댑터의 가중치 스펙트럼과 선정 어댑터의 적용률 5단계별 모범답안 토큰 손실도 계산한다.
+첫 명령은 Test의 학습 전후 Faithfulness를 같은 ID끼리 연결해 그룹 단위 양측 대응 순열검정을 수행하고, 판단 보류 성공↔실패 전환을 집계한다. 여섯 어댑터의 가중치 스펙트럼과 선정 어댑터의 적용률 5단계별 모범답안 토큰 손실도 계산한다.
 
 두 번째 명령은 시점과 모델명을 가린 판독 파일을 만든다. 판독자에게는 아래 두 파일만 전달한다.
 
@@ -121,6 +121,17 @@ python scripts/report_experiment.py --validation results/experiment/validation.c
 
 ```bash
 python scripts/run_additional.py finish-review
+```
+
+### 선택적 탐색 분석: 데이터셋 분할별 문항 길이
+
+Validation·Test의 문항 길이 비교는 데이터셋의 특성을 보조적으로 확인하는 탐색 분석이며, 모델 학습·성능 비교의 필수 단계가 아니다. 원천 유형별 그룹 수를 보존한 양측 정확 순열검정과 세 검정의 Holm 보정 결과는 [results/dataset_stats](results/dataset_stats/README.md)에 보존한다. 기본 `automatic` 및 `finish-review`에서는 이 분석을 실행하거나 결과 파일을 요구하지 않는다. 기존 분석 결과 디렉터리는 삭제할 필요가 없다.
+
+재현이 필요한 경우에만 CPU 환경에서 별도로 실행한다(기존 파일을 덮어쓰지 않도록 새로운 출력 경로 지정).
+
+```bash
+python scripts/compare_split_lengths.py --validation data/val.jsonl --test data/test.jsonl \
+  --out results/dataset_stats/split_lengths_reproduced.csv
 ```
 
 ## 5. 제품명→성분→DUR 규칙 시연

@@ -108,8 +108,6 @@ def pipeline(args):
                     "--right", after, "--right-model", adapter, stdout=file)
             run("response_behavior.py", "transitions", "--dataset", test, *pair, "--out", out / "deferral.json")
         step("paired", {}, ["paired_faithfulness.json", "deferral.json"], paired)
-        step("split-lengths", {}, ["split_lengths.csv"], lambda out:
-             run("compare_split_lengths.py", "--validation", val, "--test", test, "--out", out / "split_lengths.csv"))
         # Spectrum uses all six checkpoints. Verify every one against the weights evaluated on Validation.
         versions = {}
         for candidate in experiment.MODELS:
