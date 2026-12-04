@@ -1,0 +1,35 @@
+{
+  "matched_ids": 100,
+  "common_scored_ids": 84,
+  "common_scored_groups": 9,
+  "exclusions": [
+    {
+      "left_status": "judge_error",
+      "right_status": "scored",
+      "count": 8
+    },
+    {
+      "left_status": "no_claims",
+      "right_status": "judge_error",
+      "count": 1
+    },
+    {
+      "left_status": "no_evidence",
+      "right_status": "no_evidence",
+      "count": 3
+    },
+    {
+      "left_status": "scored",
+      "right_status": "judge_error",
+      "count": 4
+    }
+  ],
+  "mean_faithfulness_difference_right_minus_left": 0.5149187452757936,
+  "extreme_permutations": 2,
+  "total_permutations": 512,
+  "p_value_two_sided": 0.00390625,
+  "left_file": "results/experiment/test/base/per_example.jsonl",
+  "right_file": "results/experiment/test/tuned/per_example.jsonl",
+  "left_model": "kakaocorp/kanana-2-3b-instruct",
+  "right_model": "/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter"
+}

@@ -1,0 +1,8 @@
+=== automatic start 09:50:35
+[transformers] The explicitly set RoPE scaling factor (config.rope_parameters['factor'] = 40.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_parameters['original_max_position_embeddings'] = 8.0). Using the explicit factor (40.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'original_max_position_embeddings' fields in the model config.
+/home/user/Downloads/myAnaconda/envs/alkong/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:1139: UserWarning: You have passed exclude_modules=.*(visual|vision).* but no modules were excluded. Please check that exclude_modules was set correctly.
+  warnings.warn(
+[transformers] The explicitly set RoPE scaling factor (config.rope_parameters['factor'] = 40.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_parameters['original_max_position_embeddings'] = 8.0). Using the explicit factor (40.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'original_max_position_embeddings' fields in the model config.
+/home/user/Downloads/myAnaconda/envs/alkong/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:1139: UserWarning: You have passed exclude_modules=.*(visual|vision).* but no modules were excluded. Please check that exclude_modules was set correctly.
+  warnings.warn(
+automatic complete: results/analysis

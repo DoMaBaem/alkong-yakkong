@@ -1,0 +1,6 @@
+model,rank,adapter,validation_sha256,lambda,n_items,target_tokens,summed_nll,validation_loss,delta_loss_vs_base
+kakaocorp/kanana-2-3b-instruct,32,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6,0.0,100,6860,22290.164393521845,3.249295101096479,0.0
+kakaocorp/kanana-2-3b-instruct,32,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6,0.25,100,6860,9956.021981483733,1.45131515765069,-1.7979799434457888
+kakaocorp/kanana-2-3b-instruct,32,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6,0.5,100,6860,6184.413157108285,0.9015179529312369,-2.3477771481652416
+kakaocorp/kanana-2-3b-instruct,32,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6,0.75,100,6860,5784.975164431083,0.8432908402960761,-2.406004260800403
+kakaocorp/kanana-2-3b-instruct,32,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6,1.0,100,6860,6264.77946665432,0.9132331584044198,-2.336061942692059
