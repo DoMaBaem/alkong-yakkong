@@ -101,10 +101,13 @@ class AnalysisRunnerTests(unittest.TestCase):
                                    data=base / "data", results=base / "results",
                                    runs=base / "runs")
             choice = ("org/base", "/ckpts/selected/adapter", "a" * 40, {"selection": "known"})
+            # finish-review reads the selected rank and validates the other ranks' adapters.
             with patch.object(analysis, "frozen_selection", return_value=choice), \
                  patch.object(analysis, "checkpoint") as checkpoint, \
+                 patch.object(analysis, "validated_adapter",
+                              side_effect=lambda _args, _model, rank: (f"/ckpts/r{rank}/adapter", str(rank))), \
                  patch.object(analysis.experiment, "MODELS", ()), \
-                 patch.object(analysis.experiment, "read_json", return_value={}), \
+                 patch.object(analysis.experiment, "read_json", return_value={"selected": {"rank": 32}}), \
                  patch.object(analysis.experiment, "assert_fields"), \
                  patch.object(analysis.experiment, "sha", return_value="digest"):
                 for stage in ("automatic", "finish-review"):
