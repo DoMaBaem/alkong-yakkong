@@ -1,0 +1,18 @@
+{
+  "kind": "original server rows matched to the frozen items",
+  "models": [
+    "kakaocorp/kanana-2-3b-instruct"
+  ],
+  "archive_files": {
+    "run_config.json": "e1e95361f6eeffc7bf0ac86e5eef78976d95a21ce060857bee381171c9b3bbff",
+    "overall.csv": "9351f3dc12398ed2a7b457d697e1c4a1ae4a35991059717c311c628129b256b5",
+    "per_example.jsonl": "08a88d43ebb7b8a2dab44cb76995fd62398b4ff609028320bfccd29e582ad2a8"
+  },
+  "archive": "/home/user/Desktop/alkong-yakkong/results/baseline-server-seed42/test",
+  "archived_revisions": {
+    "kakaocorp/kanana-2-3b-instruct": null,
+    "Qwen/Qwen3.5-2B": null,
+    "Qwen/Qwen3.5-4B": null
+  },
+  "differences_from_archived_summary": {}
+}

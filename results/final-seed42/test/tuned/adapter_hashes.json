@@ -1,0 +1,9 @@
+{
+  "/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter": {
+    "adapter_config.json": "e552b3016f8190b3f6e8aaf29aa7135534dd8e5cb566914fa37ab1ee0bcf0ac5",
+    "adapter_model.safetensors": "38a7b4b1298f72da8d001b2a5d978be58220a35942c61bb08bdfea8712c8acda",
+    "chat_template.jinja": "b8ee6b31575eada17ebbe73d3f1ac65d3efde64f0a25ff922031dec7e1cae3e3",
+    "tokenizer.json": "1c4be9ecf77c926456fb82d4cf07ff1218a91907f3408f44895d2b01e0f2b5ab",
+    "tokenizer_config.json": "6902d4d0fcb7760b2fc300e1ce4712b41b9d69d113840d4a9381966fc0e1a200"
+  }
+}
