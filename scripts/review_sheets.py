@@ -155,6 +155,8 @@ def export(args):
             for j, (_, get, _, editable, _) in enumerate(cols, 1):
                 value = i - 1 if get is None else get(row)
                 cell = sheet.cell(i, j, value)
+                if isinstance(value, str):
+                    cell.data_type = "s"
                 cell.font = Font(name=FONT, size=10)
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
                 cell.border = BOX
