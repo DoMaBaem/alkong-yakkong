@@ -92,5 +92,38 @@ class AnalysisRunnerTests(unittest.TestCase):
             self.assertTrue(all(args[args.index("--revision") + 1] == choice[2] for args in generated))
 
 
+    def test_length_comparison_is_not_required_by_additional_pipeline(self):
+        # Both stages must work without a split-lengths checkpoint or its CSV.
+        # Mock checkpoint I/O and model-dependent inputs; verify the stage wiring.
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            args = SimpleNamespace(out=base / "out", frozen=base / "frozen",
+                                   data=base / "data", results=base / "results",
+                                   runs=base / "runs")
+            choice = ("org/base", "/ckpts/selected/adapter", "a" * 40, {"selection": "known"})
+            with patch.object(analysis, "frozen_selection", return_value=choice), \
+                 patch.object(analysis, "checkpoint") as checkpoint, \
+                 patch.object(analysis.experiment, "MODELS", ()), \
+                 patch.object(analysis.experiment, "read_json", return_value={}), \
+                 patch.object(analysis.experiment, "assert_fields"), \
+                 patch.object(analysis.experiment, "sha", return_value="digest"):
+                for stage in ("automatic", "finish-review"):
+                    with self.subTest(stage=stage):
+                        args.stage = stage
+                        checkpoint.reset_mock()
+                        analysis.pipeline(args)
+                        calls = {call.args[0].name: call.args for call in checkpoint.call_args_list}
+                        self.assertNotIn("split-lengths", calls)
+                        self.assertIn("paired", calls)
+                        self.assertIn("spectrum", calls)
+                        self.assertIn("scale", calls)
+                        self.assertEqual(calls["paired"][2], ["paired_faithfulness.json", "deferral.json"])
+                        if stage == "finish-review":
+                            self.assertIn("report", calls)
+                            self.assertIsNone(calls["paired"][3])
+                        else:
+                            self.assertTrue(callable(calls["paired"][3]))
+
+
 if __name__ == "__main__":
     unittest.main()

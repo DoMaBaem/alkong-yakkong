@@ -2,6 +2,10 @@
 
 Actual output of `scripts/compare_split_lengths.py`, run on 2026-12-04 (KST) in an isolated Linux x86_64 Python 3.13.5 virtual environment. Only Python's standard library is required; no model, GPU, training server, or additional package was used.
 
+## Scope
+
+This is an optional exploratory dataset analysis, not a model-performance experiment. It is archived regardless of statistical significance and is not run or required by `run_additional.py automatic` or `finish-review`. Dataset descriptive statistics remain in the main report; the detailed test is retained here for transparency. The paired Faithfulness analysis in the main experiment remains unchanged.
+
 ## Reproduce
 
 From the repository root (use a new output path if the CSV already exists):

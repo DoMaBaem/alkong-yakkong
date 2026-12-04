@@ -145,8 +145,6 @@ def pipeline(args):
                     "--right", after, "--right-model", adapter, stdout=file)
             run("response_behavior.py", "transitions", "--dataset", test, *pair, "--out", out / "deferral.json")
         step("paired", {}, ["paired_faithfulness.json", "deferral.json"], paired)
-        step("split-lengths", {}, ["split_lengths.csv"], lambda out:
-             run("compare_split_lengths.py", "--validation", val, "--test", test, "--out", out / "split_lengths.csv"))
         versions = {experiment.name(candidate, rank): validated_adapter(args, candidate, rank)[1]
                     for candidate in experiment.MODELS for rank in experiment.RANKS}
         step("spectrum", {"all_weights": versions}, ["summary.csv", "layers.csv"], lambda out:
