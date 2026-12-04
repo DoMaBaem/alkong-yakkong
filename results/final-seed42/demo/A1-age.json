@@ -1,0 +1,82 @@
+{
+  "question": "여덟 살 아이가 열이 나는데 타이레놀8시간이알서방정을 먹여도 되나요?",
+  "retrieval": {
+    "kind": "age",
+    "catalogs": {
+      "interaction": "dur_csv/dur_병용금기_일반약.jsonl",
+      "pregnancy": "dur_csv/dur_임부금기.json",
+      "age": "dur_csv/dur_특정연령대금기.json"
+    },
+    "name_matches": {
+      "타이레놀8시간이알서방정": [
+        "202200407"
+      ]
+    },
+    "records": [
+      {
+        "file": "dur_특정연령대금기.json",
+        "row": 310,
+        "products": [
+          {
+            "item_id": "202200407",
+            "name": "타이레놀8시간이알서방정(아세트아미노펜)",
+            "ingredient": "아세트아미노펜",
+            "ingredient_code": "D000147"
+          }
+        ],
+        "raw": {
+          "TYPE_NAME": "특정연령대금기",
+          "MIX_TYPE": "단일",
+          "INGR_CODE": "D000147",
+          "INGR_ENG_NAME": "Acetaminophen",
+          "INGR_NAME": "아세트아미노펜",
+          "MIX_INGR": null,
+          "FORM_NAME": "서방성필름코팅정",
+          "ITEM_SEQ": "202200407",
+          "ITEM_NAME": "타이레놀8시간이알서방정(아세트아미노펜)",
+          "ITEM_PERMIT_DATE": "20220125",
+          "ENTP_NAME": "켄뷰코리아판매유한회사",
+          "CHART": "흰색의 장방형 서방성 필름코팅정제",
+          "CLASS_CODE": "01140",
+          "CLASS_NAME": "해열.진통.소염제",
+          "ETC_OTC_NAME": "일반의약품",
+          "MAIN_INGR": "[M040353]아세트아미노펜/[M040353]아세트아미노펜",
+          "NOTIFICATION_DATE": "20140109",
+          "PROHBT_CONTENT": "-소아 및 고령자(노인)는 최소 필요량을 복용하고 이상반응에 유의- 과도한 체온강하, 허탈, 사지냉각 등이 나타날 수 있음",
+          "REMARK": null,
+          "INGR_ENG_NAME_FULL": "Acetaminophen(아세트아미노펜)",
+          "CHANGE_DATE": "20251110"
+        }
+      }
+    ],
+    "evidence": "[제품 성분] 타이레놀8시간이알서방정(아세트아미노펜) → 아세트아미노펜\n[특정연령대금기 원문] {\"TYPE_NAME\": \"특정연령대금기\", \"MIX_TYPE\": \"단일\", \"INGR_CODE\": \"D000147\", \"INGR_ENG_NAME\": \"Acetaminophen\", \"INGR_NAME\": \"아세트아미노펜\", \"MIX_INGR\": null, \"FORM_NAME\": \"서방성필름코팅정\", \"ITEM_SEQ\": \"202200407\", \"ITEM_NAME\": \"타이레놀8시간이알서방정(아세트아미노펜)\", \"ITEM_PERMIT_DATE\": \"20220125\", \"ENTP_NAME\": \"켄뷰코리아판매유한회사\", \"CHART\": \"흰색의 장방형 서방성 필름코팅정제\", \"CLASS_CODE\": \"01140\", \"CLASS_NAME\": \"해열.진통.소염제\", \"ETC_OTC_NAME\": \"일반의약품\", \"MAIN_INGR\": \"[M040353]아세트아미노펜/[M040353]아세트아미노펜\", \"NOTIFICATION_DATE\": \"20140109\", \"PROHBT_CONTENT\": \"-소아 및 고령자(노인)는 최소 필요량을 복용하고 이상반응에 유의- 과도한 체온강하, 허탈, 사지냉각 등이 나타날 수 있음\", \"REMARK\": null, \"INGR_ENG_NAME_FULL\": \"Acetaminophen(아세트아미노펜)\", \"CHANGE_DATE\": \"20251110\"}",
+    "incomplete_source_rows": [],
+    "status": "retrieved"
+  },
+  "answers": {
+    "base": {
+      "model": "kakaocorp/kanana-2-3b-instruct",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "이 문서는 특정 조건 하에서 한국어로 \"한국어\" 라는 표현을 사용하여, 해당 문서의 근거와 예외를 설명하고 있습니다. 본 문서는 실제 임상적 판단과 근거자료의 보류 상태를 안내합니다. \n\n\"한국어\" 는 해당 문서의 맥락에 따라, 필요시 추가 정보를 제공할 수 있음을 의미합니다. \n\n또한, 이 문서는 실제 적용 조건 및 예외를 예시적으로 제시하며, 실제 적용은 해당 근거와 예외를 참고하십시오.",
+      "capped": false
+    },
+    "adapter": {
+      "model": "runs/seed42/kanana-2-3b-instruct-r32/adapter",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "타이레놀8시간이알서방정의 성분인 아세트아미노펜 관련 연령 주의사항이에요. 소아 및 고령자는 최소 복용량을 지키고, 과도한 체온 강하·허탈·사지 냉각 등이 나타날 수 있어요. 변경 기록은 2025년 11월 10일이에요.",
+      "capped": false
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "decoding": "greedy",
+    "max_new_tokens": 256,
+    "prompt": "제공된 DUR 근거로 질문에 한국어로 답하세요. 관련 금기, 사유 및 적용 조건·예외를 설명하세요. 근거 또는 필수 정보가 부족하면 판단을 보류하고 필요한 정보를 알려주세요."
+  },
+  "review_fields": [
+    "원문과 일치하는 조건",
+    "근거 없이 추가한 조건",
+    "정확히 되물은 정보",
+    "판단 보류 표현"
+  ]
+}

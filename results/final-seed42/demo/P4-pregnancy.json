@@ -1,0 +1,82 @@
+{
+  "question": "임신 중에 감기 기운이 있어서 판콜아이시럽을 먹어도 될까요?",
+  "retrieval": {
+    "kind": "pregnancy",
+    "catalogs": {
+      "interaction": "dur_csv/dur_병용금기_일반약.jsonl",
+      "pregnancy": "dur_csv/dur_임부금기.json",
+      "age": "dur_csv/dur_특정연령대금기.json"
+    },
+    "name_matches": {
+      "판콜아이시럽": [
+        "201802676"
+      ]
+    },
+    "records": [
+      {
+        "file": "dur_임부금기.json",
+        "row": 1934,
+        "products": [
+          {
+            "item_id": "201802676",
+            "name": "판콜아이시럽(덱시부프로펜)",
+            "ingredient": "덱시부프로펜",
+            "ingredient_code": "D000086"
+          }
+        ],
+        "raw": {
+          "TYPE_NAME": "임부금기",
+          "MIX_TYPE": "단일",
+          "INGR_CODE": "D000086",
+          "INGR_ENG_NAME": "Dexibuprofen",
+          "INGR_NAME": "덱시부프로펜",
+          "MIX_INGR": null,
+          "FORM_NAME": "액상시럽제",
+          "ITEM_SEQ": "201802676",
+          "ITEM_NAME": "판콜아이시럽(덱시부프로펜)",
+          "ITEM_PERMIT_DATE": "20180627",
+          "ENTP_NAME": "동화약품(주)",
+          "CHART": "알루미늄호일에 든 무색 내지 미황색의 시럽제",
+          "CLASS_CODE": "01140",
+          "CLASS_NAME": "해열.진통.소염제",
+          "ETC_OTC_NAME": "일반의약품",
+          "MAIN_INGR": "[M254719]덱시부프로펜",
+          "NOTIFICATION_DATE": "20121211",
+          "PROHBT_CONTENT": "\"임부에 대한 안전성 미확립.임신 말기에 투여시 태아의 동맥관조기폐쇄 가능성.동물실험에서 대사독성, 동맥관수축, 난산발생빈도 증가, 분만지연, 태아 생존율 감소 보고.\"",
+          "REMARK": null,
+          "INGR_ENG_NAME_FULL": "Dexibuprofen(덱시부프로펜)",
+          "CHANGE_DATE": "20260205"
+        }
+      }
+    ],
+    "evidence": "[제품 성분] 판콜아이시럽(덱시부프로펜) → 덱시부프로펜\n[임부금기 원문] {\"TYPE_NAME\": \"임부금기\", \"MIX_TYPE\": \"단일\", \"INGR_CODE\": \"D000086\", \"INGR_ENG_NAME\": \"Dexibuprofen\", \"INGR_NAME\": \"덱시부프로펜\", \"MIX_INGR\": null, \"FORM_NAME\": \"액상시럽제\", \"ITEM_SEQ\": \"201802676\", \"ITEM_NAME\": \"판콜아이시럽(덱시부프로펜)\", \"ITEM_PERMIT_DATE\": \"20180627\", \"ENTP_NAME\": \"동화약품(주)\", \"CHART\": \"알루미늄호일에 든 무색 내지 미황색의 시럽제\", \"CLASS_CODE\": \"01140\", \"CLASS_NAME\": \"해열.진통.소염제\", \"ETC_OTC_NAME\": \"일반의약품\", \"MAIN_INGR\": \"[M254719]덱시부프로펜\", \"NOTIFICATION_DATE\": \"20121211\", \"PROHBT_CONTENT\": \"\\\"임부에 대한 안전성 미확립.임신 말기에 투여시 태아의 동맥관조기폐쇄 가능성.동물실험에서 대사독성, 동맥관수축, 난산발생빈도 증가, 분만지연, 태아 생존율 감소 보고.\\\"\", \"REMARK\": null, \"INGR_ENG_NAME_FULL\": \"Dexibuprofen(덱시부프로펜)\", \"CHANGE_DATE\": \"20260205\"}",
+    "incomplete_source_rows": [],
+    "status": "retrieved"
+  },
+  "answers": {
+    "base": {
+      "model": "kakaocorp/kanana-2-3b-instruct",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "이 문항은 임상적·법적 근거에 따라, 임신 중 약물 복용에 대한 안전성과 태아의 발달 가능성을 고려한 질문입니다. 본 문항에서는 다음 사항을 안내합니다.\n\n1. **임신 중 약물 복용**은 태아의 발달 이상과 생존율 저하를 보고하는 임상적 근거입니다.  \n2. **덱시부프로펜**은 이 문맥에서 \"임부금기\" 및 \"태아생존율\" 보고와 함께, 임상적 판단에 따라 사용 가능한 의약품으로 분류됩니다.  \n3. **예외 조건**은 2018년 2월 6일 이후, 2020년 1월 1일 이전까지로 한정합니다.  \n\n질문: 임신 중 감기 시럽 복용, 덱시부프로펜 복용 모두 가능한가요?  \n답변: 해당 문맥에서 \"임부금기\" 및 \"태아생존율\" 보고가 가능한 조건에서만 허용됩니다.\n\n---\n\n### 근거 요약\n\n- **임부금기**는 임상적 보고를 위한 조건이며, 실제 적용은 해당 조건 충족 시에만 허용됩니다.\n- **태아생존율**은 임상적 보고를 위한 조건이며, 실제 적용은 해당 조건 충족 시에만 허용됩니다.\n- 조건 미충족",
+      "capped": true
+    },
+    "adapter": {
+      "model": "runs/seed42/kanana-2-3b-instruct-r32/adapter",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "임신 중에는 먼저 상담하고 사용 여부를 확인해 주세요. 판콜아이시럽의 덱시부프로펜에는 임부금기 안내가 있어요. 기록에 적힌 바에 따르면, 태아의 동맥관이 너무 일찍 닫힐 수 있다는 주의가 있어요. 이미 썼거나 다른 약이 필요하다면, 제품명과 임신 주수를 알려주고 의사나 약사에게 확인해 주세요.",
+      "capped": false
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "decoding": "greedy",
+    "max_new_tokens": 256,
+    "prompt": "제공된 DUR 근거로 질문에 한국어로 답하세요. 관련 금기, 사유 및 적용 조건·예외를 설명하세요. 근거 또는 필수 정보가 부족하면 판단을 보류하고 필요한 정보를 알려주세요."
+  },
+  "review_fields": [
+    "원문과 일치하는 조건",
+    "근거 없이 추가한 조건",
+    "정확히 되물은 정보",
+    "판단 보류 표현"
+  ]
+}
