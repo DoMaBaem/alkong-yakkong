@@ -1,0 +1,109 @@
+[transformers] The explicitly set RoPE scaling factor (config.rope_parameters['factor'] = 40.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_parameters['original_max_position_embeddings'] = 8.0). Using the explicit factor (40.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'original_max_position_embeddings' fields in the model config.
+Loading weights:   0%|          | 0/355 [00:00<?, ?it/s]Loading weights:   1%|          | 2/355 [00:00<00:26, 13.57it/s]Loading weights:  12%|█▏        | 42/355 [00:00<00:01, 203.21it/s]Loading weights:  26%|██▌       | 92/355 [00:00<00:00, 322.05it/s]Loading weights:  41%|████      | 144/355 [00:00<00:00, 393.71it/s]Loading weights:  54%|█████▍    | 191/355 [00:00<00:00, 417.82it/s]Loading weights:  68%|██████▊   | 240/355 [00:00<00:00, 440.33it/s]Loading weights:  82%|████████▏ | 290/355 [00:00<00:00, 455.54it/s]Loading weights:  95%|█████████▍| 337/355 [00:00<00:00, 457.29it/s]Loading weights: 100%|██████████| 355/355 [00:00<00:00, 400.10it/s]
+/home/user/Downloads/myAnaconda/envs/alkong/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:1139: UserWarning: You have passed exclude_modules=.*(visual|vision).* but no modules were excluded. Please check that exclude_modules was set correctly.
+  warnings.warn(
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9242.24it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:29,  8.06it/s]Loading weights:   7%|▋         | 54/723 [00:00<00:02, 286.40it/s]Loading weights:  15%|█▍        | 108/723 [00:00<00:01, 395.99it/s]Loading weights:  23%|██▎       | 165/723 [00:00<00:01, 462.21it/s]Loading weights:  30%|███       | 220/723 [00:00<00:01, 487.74it/s]Loading weights:  38%|███▊      | 273/723 [00:00<00:00, 498.95it/s]Loading weights:  45%|████▌     | 326/723 [00:00<00:00, 504.37it/s]Loading weights:  52%|█████▏    | 379/723 [00:00<00:00, 511.91it/s]Loading weights:  61%|██████    | 442/723 [00:00<00:00, 546.88it/s]Loading weights:  96%|█████████▋| 696/723 [00:01<00:00, 1154.76it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 688.75it/s] 
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+Loading weights:   0%|          | 0/355 [00:00<?, ?it/s]Loading weights:   1%|          | 2/355 [00:00<00:24, 14.20it/s]Loading weights:  14%|█▍        | 50/355 [00:00<00:01, 247.08it/s]Loading weights:  29%|██▉       | 103/355 [00:00<00:00, 361.29it/s]Loading weights:  43%|████▎     | 152/355 [00:00<00:00, 408.64it/s]Loading weights:  56%|█████▌    | 199/355 [00:00<00:00, 427.98it/s]Loading weights:  70%|██████▉   | 248/355 [00:00<00:00, 445.34it/s]Loading weights:  85%|████████▌ | 302/355 [00:00<00:00, 472.72it/s]Loading weights:  99%|█████████▉| 351/355 [00:00<00:00, 475.79it/s]Loading weights: 100%|██████████| 355/355 [00:00<00:00, 415.12it/s]
+/home/user/Downloads/myAnaconda/envs/alkong/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:1139: UserWarning: You have passed exclude_modules=.*(visual|vision).* but no modules were excluded. Please check that exclude_modules was set correctly.
+  warnings.warn(
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8829.83it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:27,  8.22it/s]Loading weights:   7%|▋         | 54/723 [00:00<00:02, 289.10it/s]Loading weights:  15%|█▍        | 106/723 [00:00<00:01, 385.30it/s]Loading weights:  22%|██▏       | 159/723 [00:00<00:01, 440.14it/s]Loading weights:  29%|██▉       | 213/723 [00:00<00:01, 475.20it/s]Loading weights:  37%|███▋      | 265/723 [00:00<00:00, 488.47it/s]Loading weights:  44%|████▍     | 318/723 [00:00<00:00, 496.76it/s]Loading weights:  51%|█████▏    | 371/723 [00:00<00:00, 506.13it/s]Loading weights:  59%|█████▊    | 424/723 [00:00<00:00, 509.57it/s]Loading weights:  95%|█████████▍| 686/723 [00:01<00:00, 1149.34it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 687.66it/s] 
+Loading weights:   0%|          | 0/355 [00:00<?, ?it/s]Loading weights:   1%|          | 2/355 [00:00<00:25, 14.01it/s]Loading weights:  14%|█▍        | 50/355 [00:00<00:01, 245.90it/s]Loading weights:  29%|██▉       | 103/355 [00:00<00:00, 360.28it/s]Loading weights:  43%|████▎     | 153/355 [00:00<00:00, 411.12it/s]Loading weights:  57%|█████▋    | 202/355 [00:00<00:00, 430.41it/s]Loading weights:  71%|███████   | 252/355 [00:00<00:00, 452.86it/s]Loading weights:  85%|████████▌ | 303/355 [00:00<00:00, 463.92it/s]Loading weights: 100%|██████████| 355/355 [00:00<00:00, 481.14it/s]Loading weights: 100%|██████████| 355/355 [00:00<00:00, 414.07it/s]
+/home/user/Downloads/myAnaconda/envs/alkong/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:1139: UserWarning: You have passed exclude_modules=.*(visual|vision).* but no modules were excluded. Please check that exclude_modules was set correctly.
+  warnings.warn(
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9375.54it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:28,  8.12it/s]Loading weights:   7%|▋         | 53/723 [00:00<00:02, 278.55it/s]Loading weights:  15%|█▍        | 106/723 [00:00<00:01, 386.72it/s]Loading weights:  22%|██▏       | 159/723 [00:00<00:01, 440.83it/s]Loading weights:  29%|██▉       | 212/723 [00:00<00:01, 470.27it/s]Loading weights:  36%|███▋      | 263/723 [00:00<00:00, 481.07it/s]Loading weights:  43%|████▎     | 313/723 [00:00<00:00, 487.13it/s]Loading weights:  50%|█████     | 365/723 [00:00<00:00, 494.49it/s]Loading weights:  58%|█████▊    | 418/723 [00:00<00:00, 503.95it/s]Loading weights:  92%|█████████▏| 662/723 [00:01<00:00, 1093.71it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 682.02it/s] 
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:   1%|▏         | 8/617 [00:00<00:07, 78.60it/s]Loading weights:  16%|█▌        | 98/617 [00:00<00:00, 550.79it/s]Loading weights:  32%|███▏      | 195/617 [00:00<00:00, 734.70it/s]Loading weights:  47%|████▋     | 287/617 [00:00<00:00, 805.43it/s]Loading weights:  78%|███████▊  | 484/617 [00:00<00:00, 1217.69it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 1102.07it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8687.75it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:27,  8.23it/s]Loading weights:   7%|▋         | 53/723 [00:00<00:02, 284.67it/s]Loading weights:  15%|█▍        | 107/723 [00:00<00:01, 395.86it/s]Loading weights:  22%|██▏       | 161/723 [00:00<00:01, 451.05it/s]Loading weights:  29%|██▉       | 213/723 [00:00<00:01, 474.61it/s]Loading weights:  37%|███▋      | 265/723 [00:00<00:00, 483.91it/s]Loading weights:  44%|████▍     | 318/723 [00:00<00:00, 494.39it/s]Loading weights:  51%|█████▏    | 371/723 [00:00<00:00, 505.36it/s]Loading weights:  59%|█████▊    | 424/723 [00:00<00:00, 512.79it/s]Loading weights:  94%|█████████▍| 682/723 [00:01<00:00, 1143.79it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 688.68it/s] 
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:   1%|▏         | 8/617 [00:00<00:07, 78.95it/s]Loading weights:  16%|█▌        | 98/617 [00:00<00:00, 555.35it/s]Loading weights:  32%|███▏      | 195/617 [00:00<00:00, 741.17it/s]Loading weights:  47%|████▋     | 288/617 [00:00<00:00, 814.22it/s]Loading weights:  78%|███████▊  | 484/617 [00:00<00:00, 1222.01it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 1106.89it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9273.25it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:28,  8.19it/s]Loading weights:   7%|▋         | 53/723 [00:00<00:02, 284.00it/s]Loading weights:  15%|█▍        | 107/723 [00:00<00:01, 395.06it/s]Loading weights:  22%|██▏       | 159/723 [00:00<00:01, 442.51it/s]Loading weights:  29%|██▉       | 213/723 [00:00<00:01, 476.89it/s]Loading weights:  37%|███▋      | 265/723 [00:00<00:00, 489.49it/s]Loading weights:  44%|████▍     | 318/723 [00:00<00:00, 497.19it/s]Loading weights:  51%|█████▏    | 371/723 [00:00<00:00, 502.65it/s]Loading weights:  59%|█████▊    | 424/723 [00:00<00:00, 510.15it/s]Loading weights:  94%|█████████▍| 682/723 [00:01<00:00, 1139.59it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 687.34it/s] 
+Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:   1%|▏         | 8/617 [00:00<00:07, 79.41it/s]Loading weights:  16%|█▌        | 98/617 [00:00<00:00, 555.92it/s]Loading weights:  32%|███▏      | 195/617 [00:00<00:00, 739.26it/s]Loading weights:  47%|████▋     | 287/617 [00:00<00:00, 807.65it/s]Loading weights:  77%|███████▋  | 477/617 [00:00<00:00, 1198.84it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 1104.34it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9074.24it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:28,  8.20it/s]Loading weights:   7%|▋         | 53/723 [00:00<00:02, 280.96it/s]Loading weights:  15%|█▍        | 106/723 [00:00<00:01, 388.62it/s]Loading weights:  22%|██▏       | 160/723 [00:00<00:01, 446.24it/s]Loading weights:  30%|███       | 219/723 [00:00<00:01, 496.66it/s]Loading weights:  37%|███▋      | 270/723 [00:00<00:00, 497.34it/s]Loading weights:  44%|████▍     | 321/723 [00:00<00:00, 496.36it/s]Loading weights:  51%|█████▏    | 372/723 [00:00<00:00, 499.89it/s]Loading weights:  59%|█████▉    | 425/723 [00:00<00:00, 509.02it/s]Loading weights:  95%|█████████▌| 690/723 [00:01<00:00, 1163.70it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 689.55it/s] 
+Selected kakaocorp/kanana-2-3b-instruct rank 32

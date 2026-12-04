@@ -1,0 +1,105 @@
+{
+  "status": "passed",
+  "max_len": 1024,
+  "data": {
+    "train": {
+      "path": "data/train.jsonl",
+      "sha256": "2ae02a91449ff140033c552b8451f138bba8200860fec2a8724dc2ef2d055f8a"
+    },
+    "val": {
+      "path": "data/val.jsonl",
+      "sha256": "d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6"
+    },
+    "test": {
+      "path": "data/test.jsonl",
+      "sha256": "33e019cb891cc62ddc3de88afe7f10634fbfc7b2a4c35e8b4bece64992b0d7b2"
+    }
+  },
+  "models": {
+    "kakaocorp/kanana-2-3b-instruct": {
+      "base_revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "tokenizer_revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "revision_source": "current_hub_snapshot",
+      "splits": {
+        "train": {
+          "n": 800,
+          "max_full_tokens": 403,
+          "template_fallback_ids": [],
+          "issues": []
+        },
+        "val": {
+          "n": 100,
+          "max_full_tokens": 300,
+          "template_fallback_ids": [],
+          "issues": []
+        }
+      }
+    },
+    "Qwen/Qwen3.5-2B": {
+      "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "tokenizer_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "revision_source": "current_hub_snapshot",
+      "splits": {
+        "train": {
+          "n": 800,
+          "max_full_tokens": 475,
+          "template_fallback_ids": [],
+          "issues": []
+        },
+        "val": {
+          "n": 100,
+          "max_full_tokens": 340,
+          "template_fallback_ids": [],
+          "issues": []
+        }
+      }
+    },
+    "Qwen/Qwen3.5-4B": {
+      "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "tokenizer_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "revision_source": "current_hub_snapshot"
+    }
+  },
+  "errors": [],
+  "dataset_validation": {
+    "exit_code": 0,
+    "output": "val 그룹: ['AG:cetirizine', 'AG:doxylamine', 'CB:dextromethorphan|rasagiline', 'CB:domperidone|levofloxacin', 'CB:ibuprofen|ketorolac', 'CB:ibuprofen|methotrexate', 'PW:alfacalcidol', 'PW:dexibuprofen', 'PW:fexofenadine']\nval 유형x응답: {('기타', '설명'): 8, ('기타', '추가 질문'): 4, ('기타', '판단 보류'): 8, ('병용금기', '설명'): 24, ('병용금기', '추가 질문'): 10, ('병용금기', '판단 보류'): 1, ('임부금기', '설명'): 15, ('임부금기', '추가 질문'): 9, ('임부금기', '판단 보류'): 6, ('특정연령대금기', '설명'): 1, ('특정연령대금기', '판단 보류'): 14}\ntest 그룹: ['AG:acetaminophen', 'AG:albendazole', 'CB:alfacalcidol|calcitriol', 'CB:aspirin|methotrexate', 'CB:clarithromycin|domperidone', 'CB:ketoconazole|simvastatin', 'PW:lidocaine', 'PW:naproxen', 'PW:nicotine']\ntest 유형x응답: {('기타', '설명'): 8, ('기타', '추가 질문'): 4, ('기타', '판단 보류'): 8, ('병용금기', '설명'): 24, ('병용금기', '추가 질문'): 10, ('병용금기', '판단 보류'): 1, ('임부금기', '설명'): 15, ('임부금기', '추가 질문'): 9, ('임부금기', '판단 보류'): 6, ('특정연령대금기', '설명'): 1, ('특정연령대금기', '판단 보류'): 14}\ntrain 그룹: 45개\ntrain 유형x응답: {('기타', '설명'): 63, ('기타', '추가 질문'): 32, ('기타', '판단 보류'): 65, ('병용금기', '설명'): 211, ('병용금기', '추가 질문'): 92, ('병용금기', '판단 보류'): 70, ('임부금기', '설명'): 94, ('임부금기', '추가 질문'): 58, ('임부금기', '판단 보류'): 88, ('특정연령대금기', '설명'): 9, ('특정연령대금기', '판단 보류'): 18}\n오류 0"
+  },
+  "baseline": {
+    "directory": "results/baseline-server-seed42",
+    "installed": {
+      "torch": "2.10.0+cu128",
+      "transformers": "5.24.0",
+      "bitsandbytes": "0.50.2",
+      "bert-score": "0.3.13"
+    },
+    "splits": {
+      "validation": {
+        "versions": {
+          "torch": "2.10.0+cu128",
+          "transformers": "5.24.0",
+          "bitsandbytes": "0.50.2",
+          "bert-score": "0.3.13"
+        },
+        "missing_revision_ids": [
+          "kakaocorp/kanana-2-3b-instruct",
+          "Qwen/Qwen3.5-2B",
+          "Qwen/Qwen3.5-4B"
+        ]
+      },
+      "test": {
+        "versions": {
+          "torch": "2.10.0+cu128",
+          "transformers": "5.24.0",
+          "bitsandbytes": "0.50.2",
+          "bert-score": "0.3.13"
+        },
+        "missing_revision_ids": [
+          "kakaocorp/kanana-2-3b-instruct",
+          "Qwen/Qwen3.5-2B",
+          "Qwen/Qwen3.5-4B"
+        ]
+      }
+    }
+  }
+}

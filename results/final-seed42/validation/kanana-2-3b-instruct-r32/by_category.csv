@@ -1,0 +1,5 @@
+﻿category_key,category,model,n,rouge_l,bertscore_f1,faithfulness,faithfulness_n,empty_n,refusal_flag_n,token_cap_n,no_claims_n,no_evidence_n,judge_error_n,deferral_expected_n,deferral_scored_n,deferral_success_n,deferral_success_rate,deferral_judge_error_n
+C1,병용금기,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,35,0.5945850749319023,0.8737420678138733,0.9928571428571429,35,0,0,0,0,0,0,1,1,0.0,0.0,0
+C2,특정연령대금기,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,15,0.42842186908001584,0.8219542821248372,0.9821428571428571,14,0,0,0,0,0,1,14,14,14.0,1.0,0
+C3,임부금기,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,30,0.6928756635057969,0.9186015665531159,0.9670781893004116,27,0,0,0,0,0,3,6,6,6.0,1.0,0
+C4,기타,/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter,20,0.3114156759615562,0.8091010510921478,0.8375,16,0,0,0,0,3,1,8,8,8.0,1.0,0

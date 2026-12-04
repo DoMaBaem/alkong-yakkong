@@ -1,0 +1,5 @@
+﻿category_key,category,model,n,rouge_l,bertscore_f1,faithfulness,faithfulness_n,empty_n,refusal_flag_n,token_cap_n,no_claims_n,no_evidence_n,judge_error_n,deferral_expected_n,deferral_scored_n,deferral_success_n,deferral_success_rate,deferral_judge_error_n
+C1,병용금기,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r32/adapter,35,0.5728617373335181,0.8852497628756932,0.9377551020408162,35,0,0,0,0,0,0,1,1,1.0,1.0,0
+C2,특정연령대금기,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r32/adapter,15,0.32518567075019145,0.7959525386492411,0.9107142857142857,14,0,0,0,0,0,1,14,14,12.0,0.8571428571428571,0
+C3,임부금기,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r32/adapter,30,0.6537352741668041,0.9035619596640269,0.9821428571428571,28,0,0,0,0,0,2,6,6,6.0,1.0,0
+C4,기타,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r32/adapter,20,0.4332662736022157,0.8345936447381973,0.8555555555555555,16,0,0,0,0,3,1,8,8,8.0,1.0,0
