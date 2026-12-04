@@ -1,4 +1,4 @@
-"""Freeze validation-derived DUR triplets, blind outputs for review, and aggregate §9.2.
+"""Freeze validation-derived DUR triplets, blind outputs for review, and aggregate §9.1.2.
 
 Default scope: four different product records of one dose-conditional ingredient
 pair. The manifest in data/validation_triplet_specs.json is selected without
@@ -15,7 +15,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = ("설명", "추가 질문", "판단 보류")
-EDITABLE = {"action_ok", "condition_coverage", "reviewer_note"}
+EDITABLE = {"action_ok", "condition_coverage", "misapplied", "reviewer_note"}
+SWAP_CASES = ("original", "swapped")
 
 
 def lines(path):
@@ -121,8 +122,14 @@ def review(args):
             raise ValueError(f"Frozen {name} has changed")
     items = keyed(lines(args.frozen / "eval.jsonl"), "id")
     rubric = json.loads((args.frozen / "rubric.json").read_text(encoding="utf-8"))
+    extra = getattr(args, "candidate", None) or []
+    stages = [("before", args.before, args.before_model), ("after", args.after, args.after_model)]
+    stages.extend((label, Path(path), model) for label, path, model in extra)
+    if len({label for label, _, _ in stages}) != len(stages):
+        raise ValueError("Duplicate reviewer condition labels")
+    swap = manifest.get("diagnostic") == "evidence_swap"
     packet, private = [], {}
-    for stage, path, model in (("before", args.before, args.before_model), ("after", args.after, args.after_model)):
+    for stage, path, model in stages:
         outputs = keyed((r for r in lines(path) if r["model"] == model), "id")
         if outputs.keys() != items.keys():
             raise ValueError(f"{stage}: expected every frozen ID and no extra IDs for model {model}")
@@ -142,6 +149,8 @@ def review(args):
                           action_ok=False if empty else None,
                           condition_coverage=[False if empty else None for _ in spec["required_conditions"]],
                           reviewer_note="")
+            if swap and spec["case"] == "swapped":
+                fields["misapplied"] = False if empty else None
             private[blind] = {"set_id": spec["set_id"], "case": spec["case"], "stage": stage, "empty": empty,
                               "condition_count": len(spec["required_conditions"]), "immutable": unchanged_digest(fields)}
             packet.append(fields)
@@ -161,9 +170,11 @@ def summarize(args):
     if key.keys() != annotations.keys():
         raise ValueError("The annotation sheet contains omitted or unexpected IDs")
     rows = {}
-    for stage in ("before", "after"):
+    swap = secret["frozen"].get("diagnostic") == "evidence_swap"
+    stages = secret.get("candidates", {"before": {}, "after": {}})
+    for stage in stages:
         by_set = {}
-        missed = total = 0
+        missed = total = misapplied = 0
         for blind, meta in key.items():
             if meta["stage"] != stage:
                 continue
@@ -177,10 +188,29 @@ def summarize(args):
             if meta["empty"] and (action or any(coverage)):
                 raise ValueError(f"{blind}: blank output cannot pass an action or a condition")
             kind = meta["case"]
-            by_set.setdefault(meta["set_id"], {})[kind] = action and all(coverage)
+            if swap and kind == "swapped":
+                error = ann.get("misapplied")
+                if type(error) is not bool or (error and (action or meta["empty"])):
+                    raise ValueError(f"{blind}: record misapplied as a boolean consistent with the action")
+                misapplied += error
+            pair = by_set.setdefault(meta["set_id"], {})
+            if kind in pair:
+                raise ValueError(f"{stage}: duplicate case in {meta['set_id']}")
+            pair[kind] = action and all(coverage)
             missed += coverage.count(False)
             total += len(coverage)
-        if not by_set or not total or any(set(triple) != set(TYPES) for triple in by_set.values()):
+        if swap:
+            if (len(by_set) != secret["frozen"]["set_count"]
+                    or any(set(pair) != set(SWAP_CASES) for pair in by_set.values())):
+                raise ValueError(f"{stage}: every frozen question needs both evidence conditions")
+            rows[stage] = {"pairs": len(by_set),
+                           "original_success_n": sum(pair["original"] for pair in by_set.values()),
+                           "swapped_success_n": sum(pair["swapped"] for pair in by_set.values()),
+                           "misapplied_n": misapplied,
+                           "both_success_n": sum(all(pair.values()) for pair in by_set.values())}
+            continue
+        if (len(by_set) != secret["frozen"]["set_count"] or not total
+                or any(set(triple) != set(TYPES) for triple in by_set.values())):
             raise ValueError("Every reviewed set must contain all three states and defined explanation conditions")
         rows[stage] = {"sets": len(by_set),
                        "state_success_n": {kind: sum(triple[kind] for triple in by_set.values()) for kind in TYPES},
@@ -205,6 +235,8 @@ def main():
     for side in ("before", "after"):
         second.add_argument(f"--{side}", type=Path, required=True, help="predictions.jsonl or per_example.jsonl")
         second.add_argument(f"--{side}-model", required=True, help="exact model string in output")
+    second.add_argument("--candidate", action="append", nargs=3, metavar=("LABEL", "PATH", "MODEL"),
+                        help="additional model condition, repeat for each saved rank")
     second.add_argument("--out", type=Path, required=True)
     third = commands.add_parser("summarize", help="require all annotations; compute condition-level and set-level totals")
     third.add_argument("--review", type=Path, required=True)

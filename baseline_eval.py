@@ -158,22 +158,27 @@ class Generator:
             self.model = PeftModel.from_pretrained(self.model, self.adapter, is_trainable=False).eval()
         self.dtype = str(dtype)
 
-    def __call__(self, instruction, payload, budget):
+    def prepare_inputs(self, instruction, payload):
         messages = [{"role": "system", "content": instruction}, {
             "role": "user", "content": json.dumps(payload, ensure_ascii=False)
         }]
         options = {"enable_thinking": False} if self.is_qwen35 else {}
-        inputs = self.tokenizer.apply_chat_template(
+        return self.tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=True, return_dict=True,
             return_tensors="pt", **options,
         ).to("cuda:0")
+
+    def generate_tokens(self, inputs, budget, **kwargs):
         length = inputs["input_ids"].shape[-1]
         with self.torch.inference_mode():
-            output = self.model.generate(
+            return self.model.generate(
                 **inputs, max_new_tokens=budget, do_sample=False,
                 temperature=None, top_p=None, top_k=None,
-                pad_token_id=self.tokenizer.eos_token_id,
+                pad_token_id=self.tokenizer.eos_token_id, **kwargs,
             )[0, length:]
+
+    def __call__(self, instruction, payload, budget):
+        output = self.generate_tokens(self.prepare_inputs(instruction, payload), budget)
         raw = self.tokenizer.decode(output, skip_special_tokens=True).strip()
         answer = raw.rsplit("</think>", 1)[-1].strip()
         if answer.startswith("<think>"):

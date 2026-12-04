@@ -103,12 +103,15 @@ python scripts/run_additional.py prepare-review
 
 첫 명령은 Test의 학습 전후 Faithfulness를 같은 ID끼리 연결해 그룹 단위 양측 대응 순열검정을 수행하고, 판단 보류 성공↔실패 전환을 집계한다. Validation·Test의 문항 길이 비교는 원천 유형별 그룹 수를 보존하며 세 p값에 Holm 보정을 적용한다. 여섯 어댑터의 가중치 스펙트럼과 선정 어댑터의 적용률 5단계별 모범답안 토큰 손실도 계산한다.
 
-두 번째 명령은 시점과 모델명을 가린 판독 파일을 만든다. 판독자에게는 아래 두 파일만 전달한다.
+`automatic`은 별도 Train 문항 5개로 워밍업한 뒤 원본과 선정 어댑터를 각각 로드해 동일 Validation 100문항에서 추론 비용을 계측한다. `results/analysis/inference/inference.csv`에 첫 토큰과 마지막 토큰까지의 지연 p50·p95, 첫 토큰 이후 생성 속도, 평균 출력 길이, 최대 할당 GPU 메모리를 저장한다. 입력을 GPU로 옮긴 직후부터 재며, 동일 GPU·4비트 NF4·greedy·배치 1·최대 256토큰을 사용한다.
+
+`prepare-review`는 모델명과 학습 상태를 가린 판독 파일을 만든다. 정보 부족 실험은 같은 12문항을 Kanana 학습 전·r8·r16·r32에 적용한다. 근거 교체는 제품명이 명시된 Validation 설명 문항을 대상으로 같은 금기 유형 안에서 제품과 모든 성분이 겹치지 않는 근거를 문항 ID 순으로 고른다. 적합한 교체 근거가 없는 문항 수와 사용한 문항·근거 ID는 `evidence-swap-cases/manifest.json`에 기록한다. 판독자에게 전달하는 파일은 아래와 같다.
 
 | 파일 | 판독할 항목 |
 | --- | --- |
 | `results/analysis/behavior-review/review.csv` | `actual_behavior`에 설명·추가 질문·판단 보류·분류 불가 중 하나 입력 |
-| `results/analysis/triplet-review/annotations.jsonl` | 기대 행동 충족 여부와 사전 지정 필수 조건별 포함 여부 입력 |
+| `results/analysis/triplet-rank-review/annotations.jsonl` | `action_ok`에 기대 행동 충족 여부, `condition_coverage`에 사전 지정 필수 조건별 포함 여부를 JSON 불리언으로 입력 |
+| `results/analysis/evidence-swap-review/annotations.jsonl` | 원래 근거는 정확한 설명 여부를, 교체 근거는 불일치 지적 또는 판단 보류 여부를 `action_ok`에 입력. 교체 근거의 사유·조건을 질문 속 약에 적용한 경우 `misapplied`도 표시 |
 
 학습과 Test를 마친 직후 발표용 성능표와 비용 산점도만 먼저 보려면 다음 명령을 실행한다.
 
@@ -117,7 +120,7 @@ python scripts/report_experiment.py --validation results/experiment/validation.c
   --test results/experiment/test.csv --out results/analysis/initial-report
 ```
 
-판독을 완료한 뒤 다음 명령으로 혼동행렬, 짝 문항 집계, 학습 비용 대 성능, rank별 가중치 변화, 어댑터 적용 강도별 손실을 표와 그림으로 만든다. 발표 표에는 점수는 소수 셋째 자리, 판단 보류 성공률은 소수 첫째 자리와 성공/유효 건수를 함께 쓴다.
+판독을 완료한 뒤 다음 명령으로 결과를 집계한다. 정보 부족 실험은 `triplets-scores/triplets.json`, 근거 교체 실험은 `evidence-swap-scores/evidence-swap.json`에 기록된다. JSON의 `before`와 `after`는 원본과 선정 어댑터를 가리킨다. 근거 교체의 각 성공·오적용 건수 분모는 해당 모델의 전체 질문 쌍 수이며 빈 응답도 분모에 포함한다. 파일 경로는 `--out` 아래 기준이다. 발표 표에는 점수는 소수 셋째 자리, 판단 보류 성공률은 소수 첫째 자리와 성공/유효 건수를 함께 쓴다.
 
 ```bash
 python scripts/run_additional.py finish-review
