@@ -1,0 +1,287 @@
+{
+  "diagnostic": "evidence_swap",
+  "validation_sha256": "d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6",
+  "spec_sha256": "72b4f83c634311c1ecc188628e119321e193108cdc0f0022ba93a8c480965cea",
+  "eval_sha256": "71337162756beaad9c517871a57dd2452b41a2a4717174945bf6324124083cc7",
+  "rubric_sha256": "1b2016417cd68e5be6688cd87a8a89a757fbe78803781f2edca32746dbcfcef9",
+  "item_count": 78,
+  "set_count": 39,
+  "pairs": [
+    {
+      "question_id": "val_0001",
+      "original_rule_id": "CB:341:201907574:202501655",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0002",
+      "original_rule_id": "CB:342:202502386:200102265",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0004",
+      "original_rule_id": "CB:1494:199600830:201903825",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0005",
+      "original_rule_id": "PW:202302350:D000901",
+      "donor_id": "val_0007",
+      "donor_rule_id": "PW:202502644:D000151",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0006",
+      "original_rule_id": "CB:3351:201907386:200806776",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0007",
+      "original_rule_id": "PW:202502644:D000151",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0011",
+      "original_rule_id": "CB:341:201500216:202502602",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0012",
+      "original_rule_id": "CB:341:199700240:202501361",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0015",
+      "original_rule_id": "CB:92:200210229:202502970",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0017",
+      "original_rule_id": "CB:1494:199300273:200400330",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0019",
+      "original_rule_id": "PW:201005795:D000086",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0020",
+      "original_rule_id": "CB:3350:201900312:201907566",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0021",
+      "original_rule_id": "PW:202400708:D000901",
+      "donor_id": "val_0007",
+      "donor_rule_id": "PW:202502644:D000151",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0022",
+      "original_rule_id": "CB:341:200801933:201606897",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0023",
+      "original_rule_id": "CB:92:197900070:202100359",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0025",
+      "original_rule_id": "PW:200903668:D000086",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0030",
+      "original_rule_id": "CB:3350:200604321:201907621",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0035",
+      "original_rule_id": "CB:3351:201907379:200004264",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0039",
+      "original_rule_id": "CB:342:202400572:200801933",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0040",
+      "original_rule_id": "PW:202301723:D000901",
+      "donor_id": "val_0007",
+      "donor_rule_id": "PW:202502644:D000151",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0046",
+      "original_rule_id": "PW:202400279:D000901",
+      "donor_id": "val_0007",
+      "donor_rule_id": "PW:202502644:D000151",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0049",
+      "original_rule_id": "CB:3350:201003954:202000220",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0052",
+      "original_rule_id": "CB:342:199703357:200301719",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0054",
+      "original_rule_id": "CB:3351:201907567:200301808",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0055",
+      "original_rule_id": "PW:202503237:D000151",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0058",
+      "original_rule_id": "CB:92:197900145:202300232",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0064",
+      "original_rule_id": "CB:1495:201309833:199300273",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0067",
+      "original_rule_id": "PW:201603768:D000086",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0068",
+      "original_rule_id": "CB:1495:201309425:199601110",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0070",
+      "original_rule_id": "PW:202600029:D000151",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0075",
+      "original_rule_id": "PW:201900986:D000086",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0081",
+      "original_rule_id": "PW:200900041:D000086",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0082",
+      "original_rule_id": "PW:202600460:D000151",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0084",
+      "original_rule_id": "CB:1495:200400330:199600830",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0087",
+      "original_rule_id": "PW:202602898:D000901",
+      "donor_id": "val_0007",
+      "donor_rule_id": "PW:202502644:D000151",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0088",
+      "original_rule_id": "CB:3351:201908719:201900312",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0089",
+      "original_rule_id": "CB:92:201601003:198300343",
+      "donor_id": "val_0004",
+      "donor_rule_id": "CB:1494:199600830:201903825",
+      "category": "병용금기"
+    },
+    {
+      "question_id": "val_0096",
+      "original_rule_id": "PW:202501948:D000151",
+      "donor_id": "val_0005",
+      "donor_rule_id": "PW:202302350:D000901",
+      "category": "임부금기"
+    },
+    {
+      "question_id": "val_0098",
+      "original_rule_id": "CB:1494:199601110:200401767",
+      "donor_id": "val_0001",
+      "donor_rule_id": "CB:341:201907574:202501655",
+      "category": "병용금기"
+    }
+  ],
+  "unmatched_by_category": {
+    "특정연령대금기": 1
+  }
+}

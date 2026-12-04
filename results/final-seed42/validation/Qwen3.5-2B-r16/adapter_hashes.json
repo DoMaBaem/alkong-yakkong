@@ -1,0 +1,9 @@
+{
+  "/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r16/adapter": {
+    "adapter_config.json": "7f5511f8236ed591a44ce69c6330a71cc764670709ee64a58e1fdd31a6603c49",
+    "adapter_model.safetensors": "596ac42e5228a644ab3273337fc98e463efe5ac6eeb8ddc886ee4f217ff4bf6e",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+    "tokenizer_config.json": "f6fdf337c2c5f4ed8190168a772c83f5c9364d225abae63223fde372e3cfb71f"
+  }
+}

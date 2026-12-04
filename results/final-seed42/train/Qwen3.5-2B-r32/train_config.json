@@ -1,0 +1,74 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "trainer_sha256": "e74442b11c468aa02472cba3cbd983b863d21c76e62c121210592e573b479544",
+  "tokenizer_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "method": "QLoRA (4-bit NF4)",
+  "hyperparameters": {
+    "epochs": 10,
+    "learning_rate": 0.0001,
+    "lr_scheduler": "cosine",
+    "warmup_ratio": 0.05,
+    "warmup_steps": 50,
+    "batch_size": 1,
+    "grad_accum": 8,
+    "effective_batch_size": 8,
+    "optimizer": "AdamW (torch)",
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "lora_rank": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "exclude_modules": ".*(visual|vision).*",
+    "max_len": 1024,
+    "gradient_checkpointing": true,
+    "seed": 42,
+    "early_stopping_metric": "eval_loss",
+    "early_stopping_patience": 2
+  },
+  "trainable_params": 33638400,
+  "total_params": 2246880064,
+  "trainable_ratio": 0.014971159582107539,
+  "data": {
+    "train": "/home/user/Desktop/alkong-yakkong/data/train.jsonl",
+    "val": "/home/user/Desktop/alkong-yakkong/data/val.jsonl",
+    "limit": null,
+    "train_n": 800,
+    "val_n": 100,
+    "train_sha256": "2ae02a91449ff140033c552b8451f138bba8200860fec2a8724dc2ef2d055f8a",
+    "val_sha256": "d293c2c57b39cf8beb9e0840579c42442ea23a75968f0649ac3a9a69f98d65c6",
+    "max_tokens": 475,
+    "template_unmatched": 0
+  },
+  "answer_prompt": "제공된 DUR 근거로 질문에 한국어로 답하세요. 관련 금기, 사유 및 적용 조건·예외를 설명하세요. 근거 또는 필수 정보가 부족하면 판단을 보류하고 필요한 정보를 알려주세요.",
+  "best_checkpoint": "checkpoint-100",
+  "best_eval_loss": 0.7037713527679443,
+  "best_epoch": 1.0,
+  "last_epoch": 3.0,
+  "eval_loss_by_epoch": [
+    {
+      "epoch": 1.0,
+      "eval_loss": 0.7037713527679443
+    },
+    {
+      "epoch": 2.0,
+      "eval_loss": 0.7678037285804749
+    },
+    {
+      "epoch": 3.0,
+      "eval_loss": 0.7602887749671936
+    }
+  ],
+  "train_time_sec": 1120.7,
+  "peak_gpu_memory_gb": 5.688861846923828,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "versions": {
+    "torch": "2.10.0+cu128",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "cuda": "12.8"
+}

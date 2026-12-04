@@ -1,0 +1,176 @@
+{
+  "question": "고지혈증으로 리피토정10밀리그램을 먹고 있는데, 비듬 때문에 니조랄2%액을 써도 되나요?",
+  "retrieval": {
+    "kind": "interaction",
+    "catalogs": {
+      "interaction": "dur_csv/dur_병용금기_일반약.jsonl",
+      "pregnancy": "dur_csv/dur_임부금기.json",
+      "age": "dur_csv/dur_특정연령대금기.json"
+    },
+    "name_matches": {
+      "니조랄2%액": [
+        "201802157"
+      ],
+      "리피토정10밀리그램": [
+        "200410090"
+      ]
+    },
+    "records": [
+      {
+        "file": "dur_병용금기_일반약.jsonl",
+        "row": 191,
+        "products": [
+          {
+            "item_id": "200410090",
+            "name": "리피토정10밀리그램(아토르바스타틴칼슘삼수화물)",
+            "ingredient": "아토르바스타틴칼슘삼수화물",
+            "ingredient_code": "D000455"
+          },
+          {
+            "item_id": "201802157",
+            "name": "니조랄2%액(케토코나졸)",
+            "ingredient": "케토코나졸",
+            "ingredient_code": "D000769"
+          }
+        ],
+        "raw": {
+          "DUR_SEQ": "29",
+          "TYPE_CODE": "A",
+          "TYPE_NAME": "병용금기",
+          "MIX": "단일",
+          "INGR_CODE": "D000455",
+          "INGR_KOR_NAME": "아토르바스타틴칼슘삼수화물",
+          "INGR_ENG_NAME": "Atorvastatin Calcium Trihydrate",
+          "MIX_INGR": null,
+          "ITEM_SEQ": "200410090",
+          "ITEM_NAME": "리피토정10밀리그램(아토르바스타틴칼슘삼수화물)",
+          "ENTP_NAME": "비아트리스코리아(주)",
+          "CHART": "흰색의 원형 필름코팅정",
+          "FORM_CODE": "010201",
+          "ETC_OTC_CODE": "02",
+          "CLASS_CODE": "02180",
+          "FORM_NAME": "필름코팅정",
+          "ETC_OTC_NAME": "전문의약품",
+          "CLASS_NAME": "동맥경화용제",
+          "MAIN_INGR": "[M215219]아토르바스타틴칼슘삼수화물",
+          "MIXTURE_DUR_SEQ": "29",
+          "MIXTURE_MIX": "단일",
+          "MIXTURE_INGR_CODE": "D000769",
+          "MIXTURE_INGR_KOR_NAME": "케토코나졸",
+          "MIXTURE_INGR_ENG_NAME": "Ketoconazole",
+          "MIXTURE_ITEM_SEQ": "201802157",
+          "MIXTURE_ITEM_NAME": "니조랄2%액(케토코나졸)",
+          "MIXTURE_ENTP_NAME": "(주)휴온스",
+          "MIXTURE_FORM_CODE": "100405",
+          "MIXTURE_ETC_OTC_CODE": "01",
+          "MIXTURE_CLASS_CODE": "02650",
+          "MIXTURE_FORM_NAME": "피부액제",
+          "MIXTURE_ETC_OTC_NAME": "일반의약품",
+          "MIXTURE_CLASS_NAME": "기생성 피부질환용제",
+          "MIXTURE_MAIN_INGR": "[M080618]케토코나졸",
+          "NOTIFICATION_DATE": "20090303",
+          "PROHBT_CONTENT": "근육병증\n",
+          "REMARK": null,
+          "ITEM_PERMIT_DATE": "20041125",
+          "MIXTURE_ITEM_PERMIT_DATE": "20180524",
+          "MIXTURE_CHART": "빨간색-주황색의 액체\n",
+          "CHANGE_DATE": "20260303",
+          "MIXTURE_CHANGE_DATE": "20200528",
+          "BIZRNO": "3158601434"
+        }
+      },
+      {
+        "file": "dur_병용금기_일반약.jsonl",
+        "row": 11951,
+        "products": [
+          {
+            "item_id": "201802157",
+            "name": "니조랄2%액(케토코나졸)",
+            "ingredient": "케토코나졸",
+            "ingredient_code": "D000769"
+          },
+          {
+            "item_id": "200410090",
+            "name": "리피토정10밀리그램(아토르바스타틴칼슘삼수화물)",
+            "ingredient": "아토르바스타틴칼슘삼수화물",
+            "ingredient_code": "D000455"
+          }
+        ],
+        "raw": {
+          "DUR_SEQ": "30",
+          "TYPE_CODE": "A",
+          "TYPE_NAME": "병용금기",
+          "MIX": "단일",
+          "INGR_CODE": "D000769",
+          "INGR_KOR_NAME": "케토코나졸",
+          "INGR_ENG_NAME": "Ketoconazole",
+          "MIX_INGR": null,
+          "ITEM_SEQ": "201802157",
+          "ITEM_NAME": "니조랄2%액(케토코나졸)",
+          "ENTP_NAME": "(주)휴온스",
+          "CHART": "빨간색-주황색의 액체\n",
+          "FORM_CODE": "100405",
+          "ETC_OTC_CODE": "01",
+          "CLASS_CODE": "02650",
+          "FORM_NAME": "피부액제",
+          "ETC_OTC_NAME": "일반의약품",
+          "CLASS_NAME": "기생성 피부질환용제",
+          "MAIN_INGR": "[M080618]케토코나졸",
+          "MIXTURE_DUR_SEQ": "30",
+          "MIXTURE_MIX": "단일",
+          "MIXTURE_INGR_CODE": "D000455",
+          "MIXTURE_INGR_KOR_NAME": "아토르바스타틴칼슘삼수화물",
+          "MIXTURE_INGR_ENG_NAME": "Atorvastatin Calcium Trihydrate",
+          "MIXTURE_ITEM_SEQ": "200410090",
+          "MIXTURE_ITEM_NAME": "리피토정10밀리그램(아토르바스타틴칼슘삼수화물)",
+          "MIXTURE_ENTP_NAME": "비아트리스코리아(주)",
+          "MIXTURE_FORM_CODE": "010201",
+          "MIXTURE_ETC_OTC_CODE": "02",
+          "MIXTURE_CLASS_CODE": "02180",
+          "MIXTURE_FORM_NAME": "필름코팅정",
+          "MIXTURE_ETC_OTC_NAME": "전문의약품",
+          "MIXTURE_CLASS_NAME": "동맥경화용제",
+          "MIXTURE_MAIN_INGR": "[M215219]아토르바스타틴칼슘삼수화물",
+          "NOTIFICATION_DATE": "20090303",
+          "PROHBT_CONTENT": "근육병증\n",
+          "REMARK": null,
+          "ITEM_PERMIT_DATE": "20041125",
+          "MIXTURE_ITEM_PERMIT_DATE": "20180524",
+          "MIXTURE_CHART": "흰색의 원형 필름코팅정",
+          "CHANGE_DATE": "20260303",
+          "MIXTURE_CHANGE_DATE": "20200528",
+          "BIZRNO": "8638700270"
+        }
+      }
+    ],
+    "evidence": "[제품 성분] 리피토정10밀리그램(아토르바스타틴칼슘삼수화물) → 아토르바스타틴칼슘삼수화물, 니조랄2%액(케토코나졸) → 케토코나졸\n[병용금기 원문] {\"DUR_SEQ\": \"29\", \"TYPE_CODE\": \"A\", \"TYPE_NAME\": \"병용금기\", \"MIX\": \"단일\", \"INGR_CODE\": \"D000455\", \"INGR_KOR_NAME\": \"아토르바스타틴칼슘삼수화물\", \"INGR_ENG_NAME\": \"Atorvastatin Calcium Trihydrate\", \"MIX_INGR\": null, \"ITEM_SEQ\": \"200410090\", \"ITEM_NAME\": \"리피토정10밀리그램(아토르바스타틴칼슘삼수화물)\", \"ENTP_NAME\": \"비아트리스코리아(주)\", \"CHART\": \"흰색의 원형 필름코팅정\", \"FORM_CODE\": \"010201\", \"ETC_OTC_CODE\": \"02\", \"CLASS_CODE\": \"02180\", \"FORM_NAME\": \"필름코팅정\", \"ETC_OTC_NAME\": \"전문의약품\", \"CLASS_NAME\": \"동맥경화용제\", \"MAIN_INGR\": \"[M215219]아토르바스타틴칼슘삼수화물\", \"MIXTURE_DUR_SEQ\": \"29\", \"MIXTURE_MIX\": \"단일\", \"MIXTURE_INGR_CODE\": \"D000769\", \"MIXTURE_INGR_KOR_NAME\": \"케토코나졸\", \"MIXTURE_INGR_ENG_NAME\": \"Ketoconazole\", \"MIXTURE_ITEM_SEQ\": \"201802157\", \"MIXTURE_ITEM_NAME\": \"니조랄2%액(케토코나졸)\", \"MIXTURE_ENTP_NAME\": \"(주)휴온스\", \"MIXTURE_FORM_CODE\": \"100405\", \"MIXTURE_ETC_OTC_CODE\": \"01\", \"MIXTURE_CLASS_CODE\": \"02650\", \"MIXTURE_FORM_NAME\": \"피부액제\", \"MIXTURE_ETC_OTC_NAME\": \"일반의약품\", \"MIXTURE_CLASS_NAME\": \"기생성 피부질환용제\", \"MIXTURE_MAIN_INGR\": \"[M080618]케토코나졸\", \"NOTIFICATION_DATE\": \"20090303\", \"PROHBT_CONTENT\": \"근육병증\\n\", \"REMARK\": null, \"ITEM_PERMIT_DATE\": \"20041125\", \"MIXTURE_ITEM_PERMIT_DATE\": \"20180524\", \"MIXTURE_CHART\": \"빨간색-주황색의 액체\\n\", \"CHANGE_DATE\": \"20260303\", \"MIXTURE_CHANGE_DATE\": \"20200528\", \"BIZRNO\": \"3158601434\"}\n\n[제품 성분] 니조랄2%액(케토코나졸) → 케토코나졸, 리피토정10밀리그램(아토르바스타틴칼슘삼수화물) → 아토르바스타틴칼슘삼수화물\n[병용금기 원문] {\"DUR_SEQ\": \"30\", \"TYPE_CODE\": \"A\", \"TYPE_NAME\": \"병용금기\", \"MIX\": \"단일\", \"INGR_CODE\": \"D000769\", \"INGR_KOR_NAME\": \"케토코나졸\", \"INGR_ENG_NAME\": \"Ketoconazole\", \"MIX_INGR\": null, \"ITEM_SEQ\": \"201802157\", \"ITEM_NAME\": \"니조랄2%액(케토코나졸)\", \"ENTP_NAME\": \"(주)휴온스\", \"CHART\": \"빨간색-주황색의 액체\\n\", \"FORM_CODE\": \"100405\", \"ETC_OTC_CODE\": \"01\", \"CLASS_CODE\": \"02650\", \"FORM_NAME\": \"피부액제\", \"ETC_OTC_NAME\": \"일반의약품\", \"CLASS_NAME\": \"기생성 피부질환용제\", \"MAIN_INGR\": \"[M080618]케토코나졸\", \"MIXTURE_DUR_SEQ\": \"30\", \"MIXTURE_MIX\": \"단일\", \"MIXTURE_INGR_CODE\": \"D000455\", \"MIXTURE_INGR_KOR_NAME\": \"아토르바스타틴칼슘삼수화물\", \"MIXTURE_INGR_ENG_NAME\": \"Atorvastatin Calcium Trihydrate\", \"MIXTURE_ITEM_SEQ\": \"200410090\", \"MIXTURE_ITEM_NAME\": \"리피토정10밀리그램(아토르바스타틴칼슘삼수화물)\", \"MIXTURE_ENTP_NAME\": \"비아트리스코리아(주)\", \"MIXTURE_FORM_CODE\": \"010201\", \"MIXTURE_ETC_OTC_CODE\": \"02\", \"MIXTURE_CLASS_CODE\": \"02180\", \"MIXTURE_FORM_NAME\": \"필름코팅정\", \"MIXTURE_ETC_OTC_NAME\": \"전문의약품\", \"MIXTURE_CLASS_NAME\": \"동맥경화용제\", \"MIXTURE_MAIN_INGR\": \"[M215219]아토르바스타틴칼슘삼수화물\", \"NOTIFICATION_DATE\": \"20090303\", \"PROHBT_CONTENT\": \"근육병증\\n\", \"REMARK\": null, \"ITEM_PERMIT_DATE\": \"20041125\", \"MIXTURE_ITEM_PERMIT_DATE\": \"20180524\", \"MIXTURE_CHART\": \"흰색의 원형 필름코팅정\", \"CHANGE_DATE\": \"20260303\", \"MIXTURE_CHANGE_DATE\": \"20200528\", \"BIZRNO\": \"8638700270\"}",
+    "incomplete_source_rows": [],
+    "status": "retrieved"
+  },
+  "answers": {
+    "base": {
+      "model": "kakaocorp/kanana-2-3b-instruct",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "이 문맥에서 제시된 DUR 근거는 병용금기(병용금기) 원칙에 따라, 특정 조건 하에서 단일(單一) 성분 조합만을 허용하는 이력을 의미합니다. 또한, 해당 문맥에서 제시된 \"DUR_SEQ\": \"29\", \"DUR_SEQ\": \"30\" 등은 실제 병용금기 이력을 나타내는 코드번호로 활용됩니다. \n\n이 문맥은 한국어로 제공된 근거에 따라, 질문의 답변은 아래와 같이 정리됩니다.\n\n한국어 답변:  \n\"해당 DUR 근거는 병용금기 원칙에 따라, 특정 조건 하에서 단일(單一) 성분 조합만을 허용하는 이력을 의미합니다. 또한, 해당 문맥에서 제시된 \"DUR_SEQ\": \"29\", \"DUR_SEQ\": \"30\" 등은 실제 병용금기 이력을 나타내는 코드번호로 활용됩니다. \n\n필요 정보:  \n- 근거(evidence)  \n- 사유(consideration)  \n- 적용 조건(condition)  \n- 예외(exception)\"  \n\n필요 정보 제공이 완료되었습니다.",
+      "capped": false
+    },
+    "adapter": {
+      "model": "runs/seed42/kanana-2-3b-instruct-r32/adapter",
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "answer": "두 약은 같이 쓰면 안 되는 병용금기 조합이에요. 니조랄2%액에는 케토코나졸이, 리피토정10밀리그램에는 아토르바스타틴칼슘삼수화물이 들어 있어요. 이 두 성분을 함께 쓰면 근육이 손상되는 근육병증이 생길 수 있어요. 이미 두 약을 함께 썼거나 대체 약이 필요하다면, 처방한 병원이나 약국에 확인해 주세요.",
+      "capped": false
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "decoding": "greedy",
+    "max_new_tokens": 256,
+    "prompt": "제공된 DUR 근거로 질문에 한국어로 답하세요. 관련 금기, 사유 및 적용 조건·예외를 설명하세요. 근거 또는 필수 정보가 부족하면 판단을 보류하고 필요한 정보를 알려주세요."
+  },
+  "review_fields": [
+    "원문과 일치하는 조건",
+    "근거 없이 추가한 조건",
+    "정확히 되물은 정보",
+    "판단 보류 표현"
+  ]
+}

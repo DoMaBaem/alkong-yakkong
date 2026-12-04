@@ -1,0 +1,12 @@
+{
+  "before_model": "kakaocorp/kanana-2-3b-instruct",
+  "after_model": "/home/user/Desktop/alkong-yakkong/runs/seed42/kanana-2-3b-instruct-r32/adapter",
+  "eligible": 29,
+  "jointly_scored": 29,
+  "excluded": 0,
+  "success_to_failure": 1,
+  "failure_to_success": 9,
+  "success_to_success": 19,
+  "failure_to_failure": 0,
+  "excluded_by_status": []
+}

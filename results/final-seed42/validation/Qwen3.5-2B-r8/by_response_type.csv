@@ -1,0 +1,4 @@
+﻿response_type,model,n,rouge_l,bertscore_f1,faithfulness,faithfulness_n,empty_n,refusal_flag_n,token_cap_n,no_claims_n,no_evidence_n,judge_error_n,deferral_expected_n,deferral_scored_n,deferral_success_n,deferral_success_rate,deferral_judge_error_n
+설명,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r8/adapter,48,0.6489435388637524,0.8997765854001045,0.9634920634920635,48,0,0,0,0,0,0,0,0,0.0,N/A,0
+판단 보류,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r8/adapter,29,0.5655922012749779,0.8661574392483152,0.705072463768116,23,0,0,0,0,3,3,29,29,27.0,0.9310344827586207,0
+추가 질문,/home/user/Desktop/alkong-yakkong/runs/seed42/Qwen3.5-2B-r8/adapter,23,0.6699174381095682,0.9019129613171453,0.9347826086956522,23,0,0,0,0,0,0,0,0,0.0,N/A,0
