@@ -37,6 +37,8 @@ class AnalysisRunnerTests(unittest.TestCase):
             args = SimpleNamespace(out=base / "out", stage="prepare-review", frozen=base / "frozen",
                                    data=base / "data", results=base / "results")
             args.data.mkdir()
+            args.results.mkdir()
+            (args.results / "selection.json").write_text(json.dumps({"selected": {"rank": 32}}))
             args.frozen.mkdir()
             manifest = {}
             for key, path in (("spec", args.data / "validation_triplet_specs.json"),
@@ -50,6 +52,13 @@ class AnalysisRunnerTests(unittest.TestCase):
                 calls.append((script, list(argv)))
                 out = Path(argv[argv.index("--out") + 1])
                 out.mkdir()
+                if script == "freeze_evidence_swap.py":
+                    for name in ("eval", "rubric"):
+                        (out / (name + (".jsonl" if name == "eval" else ".json"))).write_text(name)
+                    frozen = {**manifest, "spec_sha256": analysis.experiment.sha(
+                        analysis.ROOT / "scripts/freeze_evidence_swap.py")}
+                    (out / "manifest.json").write_text(json.dumps(frozen))
+                    return
                 if script == "generate_triplet_answers.py":
                     filenames = ("predictions.jsonl", "run_config.json")
                 elif script == "response_behavior.py":
@@ -59,15 +68,27 @@ class AnalysisRunnerTests(unittest.TestCase):
                 for file in filenames:
                     (out / file).write_text("initial")
             choice = ("org/base", "/ckpts/selected/adapter", "a" * 40, {"selection": "known"})
-            with patch.object(analysis, "frozen_selection", return_value=choice), patch.object(analysis, "run", fake_run):
+            def adapter(_args, _model, rank):
+                return f"/ckpts/r{rank}/adapter", {"weights": str(rank)}
+
+            with (patch.object(analysis, "frozen_selection", return_value=choice),
+                  patch.object(analysis, "validated_adapter", side_effect=adapter),
+                  patch.object(analysis, "run", fake_run)):
                 analysis.pipeline(args)
                 reviewer = args.out / "behavior-review/review.csv"
                 reviewer.write_text("annotated")
+                triplets = args.out / "triplet-rank-review/annotations.jsonl"
+                triplets.write_text("rank annotations")
                 analysis.pipeline(args)
+                self.assertEqual(triplets.read_text(), "rank annotations")
             self.assertEqual(reviewer.read_text(), "annotated")
-            self.assertEqual(len(calls), 4)
+            self.assertEqual(len(calls), 10)
             generated = [arguments for script, arguments in calls if script == "generate_triplet_answers.py"]
-            self.assertEqual([args[args.index("--model") + 1] for args in generated], list(choice[:2]))
+            self.assertEqual([argv[argv.index("--model") + 1] for argv in generated],
+                             [*choice[:2], "/ckpts/r8/adapter", "/ckpts/r16/adapter", *choice[:2]])
+            reviews = [argv for script, argv in calls if script == "analyze_triplets.py"]
+            self.assertEqual(reviews[0].count("--candidate"), 2)
+            self.assertEqual(reviews[1].count("--candidate"), 0)
             self.assertTrue(all(args[args.index("--revision") + 1] == choice[2] for args in generated))
 
 

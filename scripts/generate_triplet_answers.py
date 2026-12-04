@@ -1,4 +1,4 @@
-"""Generate answers for the frozen §9.2 diagnostics using the selected model's pinned revision."""
+"""Generate answers for the frozen Validation diagnostics using the selected model's pinned revision."""
 import argparse
 import hashlib
 import json
@@ -20,8 +20,9 @@ def frozen_inputs(args):
         if manifest[key] != file_hash(path):
             raise ValueError(f"Frozen input fingerprint changed: {path}")
     cases = baseline.load_data(files["eval_sha256"])
-    if len(cases) != manifest["item_count"] or len(cases) != 3 * manifest["set_count"]:
-        raise ValueError("Frozen cases do not form the recorded number of triplets")
+    width = 2 if manifest.get("diagnostic") == "evidence_swap" else 3
+    if len(cases) != manifest["item_count"] or len(cases) != width * manifest["set_count"]:
+        raise ValueError("Frozen cases do not match the recorded set count")
     return manifest, cases
 
 
@@ -72,7 +73,8 @@ def generate(args):
         dump(dest / "predictions.jsonl", predictions, jsonl=True)
         dump(dest / "run_config.json", dict(
             model=args.model, base_model=base, revision=generator.revision, revisions={args.model: generator.revision},
-            adapter_hashes=adapter_hashes, split="validation_triplets", sample_count=len(items),
+            adapter_hashes=adapter_hashes, split="validation_evidence_swap" if manifest.get("diagnostic") == "evidence_swap"
+            else "validation_triplets", sample_count=len(items),
             seed=baseline.DEFAULT_SEED, answer_prompt=baseline.ANSWER_PROMPT, max_new_tokens=256,
             decoding="greedy", quantization="4-bit NF4", compute_dtype=generator.dtype,
             frozen=manifest, predictions_sha256=file_hash(dest / "predictions.jsonl")))
