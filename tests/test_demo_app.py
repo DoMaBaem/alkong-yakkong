@@ -15,12 +15,24 @@ GRAPH_DATA = {
         {"id": "product:1", "type": "product", "label": "가상하나정"},
         {"id": "product:2", "type": "product", "label": "가상둘액"},
         {"id": "product:5", "type": "product", "label": "가상셋정"},
+        {"id": "ingredient:A", "type": "ingredient", "label": "성분A"},
+        {"id": "ingredient:B", "type": "ingredient", "label": "성분B"},
         {"id": "rule:ab", "type": "dur_rule", "kind": "interaction", "product_ids": ["2", "1"],
+         "products": [{"name": "가상둘액"}, {"name": "가상하나정"}],
          "source_rule_id": "CB:1", "evidence": "[병용금기] 성분A – 성분B: 가상 사유"},
         {"id": "rule:a", "type": "dur_rule", "kind": "pregnancy", "product_ids": ["1"],
-         "source_rule_id": "PW:1", "evidence": "[임부금기] 성분A: 첫째 기록"},
+         "products": [{"name": "가상하나정"}], "source_rule_id": "PW:1", "evidence": "[임부금기] 성분A: 첫째 기록"},
         {"id": "rule:a2", "type": "dur_rule", "kind": "pregnancy", "product_ids": ["1"],
-         "source_rule_id": "PW:2", "evidence": "[임부금기] 성분A: 둘째 기록"},
+         "products": [{"name": "가상하나정"}], "source_rule_id": "PW:2", "evidence": "[임부금기] 성분A: 둘째 기록"},
+    ],
+    "edges": [
+        {"source": "product:1", "target": "ingredient:A", "type": "contains"},
+        {"source": "product:2", "target": "ingredient:B", "type": "contains"},
+        {"source": "product:5", "target": "ingredient:A", "type": "contains"},
+        {"source": "ingredient:A", "target": "rule:ab", "type": "has_dur_rule"},
+        {"source": "ingredient:B", "target": "rule:ab", "type": "has_dur_rule"},
+        {"source": "ingredient:A", "target": "rule:a", "type": "has_dur_rule"},
+        {"source": "ingredient:A", "target": "rule:a2", "type": "has_dur_rule"},
     ],
 }
 
@@ -52,6 +64,18 @@ class GraphLookupTests(unittest.TestCase):
         together = self.graph.lookup("다른 약을 먹고 있는데 가상하나정을 같이 먹어도 되나요?")
         self.assertEqual((together["kind"], together["status"]), ("interaction", "missing"))
         self.assertEqual(self.graph.lookup("가상하나정 괜찮아요?")["status"], "invalid")
+
+    def test_focus_marks_the_answer_path_and_limits_neighbours(self):
+        path = self.graph.focus("rule:ab")
+        hot = {n["id"] for n in path["nodes"] if n["path"]}
+        self.assertEqual(hot, {"product:1", "product:2", "ingredient:A", "ingredient:B", "rule:ab"})
+        self.assertIn(["product:1", "ingredient:A"], path["edges"])
+        self.assertIn(["ingredient:B", "rule:ab"], path["edges"])
+        context = {n["id"]: n["label"] for n in path["nodes"] if not n["path"]}
+        self.assertEqual(context, {"rule:a": "임부금기 · 가상하나정", "rule:a2": "임부금기 · 가상하나정",
+                                   "product:5": "가상셋정"})
+        self.assertEqual(self.graph.focus("rule:ab", context=1)["more"]["ingredient:A"], 1)
+        self.assertEqual(len(self.graph.overview()["edges"]), 7)
 
     def test_examples_keep_only_test_rows_whose_evidence_is_found(self):
         rows = [

@@ -53,11 +53,53 @@ class KnowledgeGraph:
             if normalize(name):
                 self.aliases[normalize(name)].update(map(str, ids))
         self.products = {n["id"].split(":", 1)[1]: n["label"] for n in data["nodes"] if n["type"] == "product"}
+        self.nodes = {n["id"]: n for n in data["nodes"]}
+        self.edges = [(e["source"], e["target"]) for e in data["edges"]]
+        self.neighbors = defaultdict(set)
+        for source, target in self.edges:
+            self.neighbors[source].add(target)
+            self.neighbors[target].add(source)
         self.rules, self.by_scope = {}, defaultdict(list)
         for node in data["nodes"]:
             if node["type"] == "dur_rule" and node.get("kind") in KINDS:
                 self.rules[node["id"]] = node
                 self.by_scope[self.scope(node["kind"], node["product_ids"])].append(node)
+
+    def label(self, node_id):
+        node = self.nodes[node_id]
+        if node["type"] != "dur_rule":
+            return node["label"]
+        return f"{KINDS[node['kind']]} · " + " + ".join(p["name"] for p in node.get("products", []))
+
+    def _node(self, node_id, on_path):
+        return {"id": node_id, "type": self.nodes[node_id]["type"], "label": self.label(node_id), "path": on_path}
+
+    def focus(self, rule_id, context=2):
+        """답변에 쓰인 경로(질문 제품 → 성분 → 규칙)와, 경로의 성분에 붙은 이웃 일부."""
+        products = [f"product:{i}" for i in self.rules[rule_id]["product_ids"] if f"product:{i}" in self.nodes]
+        ingredients = sorted(self.neighbors[rule_id])
+        on_path = {rule_id, *products, *ingredients}
+        nodes = [self._node(n, True) for n in [*products, *ingredients, rule_id]]
+        edges = [[p, i] for p in products for i in ingredients if i in self.neighbors[p]]
+        edges += [[i, rule_id] for i in ingredients]
+        more, shown = {}, set()
+        for ingredient in ingredients:
+            others = sorted(n for n in self.neighbors[ingredient] if n not in on_path)
+            # 같은 성분의 다른 금기 규칙과 같은 성분을 가진 다른 제품을 종류별로 몇 개씩 보여준다.
+            picked = [n for kind in ("dur_rule", "product")
+                      for n in [o for o in others if self.nodes[o]["type"] == kind][:context]]
+            for node_id in picked:
+                if node_id not in shown:
+                    shown.add(node_id)
+                    nodes.append(self._node(node_id, False))
+                edges.append([node_id, ingredient] if self.nodes[node_id]["type"] == "product" else [ingredient, node_id])
+            more[ingredient] = len(others) - len(picked)
+        return {"nodes": nodes, "edges": edges, "more": more}
+
+    def overview(self):
+        """전체 그래프를 그리기 위한 최소 정보."""
+        return {"nodes": [[n["id"], n["type"], self.label(n["id"])] for n in self.nodes.values()],
+                "edges": [list(edge) for edge in self.edges]}
 
     @staticmethod
     def scope(kind, ids):
@@ -132,8 +174,8 @@ class KnowledgeGraph:
             return {"status": "no_match", "products": found, "rules": [],
                     "message": f"‘{names}’의 {KINDS[kind]} 기록을 찾지 못했어요. 이 시연은 프로젝트 데이터셋에 있는 기록만 찾을 수 있어요."}
         return {"status": "found", "products": found, "message": f"{names} · {KINDS[kind]}",
-                "rules": [{"id": r["id"], "source_rule_id": r["source_rule_id"], "evidence": r["evidence"]}
-                          for r in rules]}
+                "rules": [{"id": r["id"], "source_rule_id": r["source_rule_id"], "evidence": r["evidence"],
+                           "path": self.focus(r["id"])} for r in rules]}
 
     def examples(self, path):
         """학습에 쓰지 않은 Test 문항 중, 그래프 조회로 원래 근거를 그대로 찾는 질문."""
@@ -207,6 +249,7 @@ class MockModels:
 
 def make_handler(graph, models, examples):
     page = PAGE.replace("__MODEL__", json.dumps(models.label, ensure_ascii=False))
+    overview = json.dumps(graph.overview(), ensure_ascii=False, separators=(",", ":"))
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, body, kind="application/json; charset=utf-8"):
@@ -231,6 +274,8 @@ def make_handler(graph, models, examples):
                 self._send(200, page, "text/html; charset=utf-8")
             elif self.path == "/api/examples":
                 self._json(200, examples)
+            elif self.path == "/api/graph":
+                self._send(200, overview)
             else:
                 self._json(404, {"error": "없는 경로입니다."})
 
@@ -280,7 +325,7 @@ PAGE = r"""<!DOCTYPE html>
 <style>
 :root{--ink:#14302b;--muted:#5b716b;--line:#d3e3dd;--page:#f3f8f6;--green:#00745f;--deep:#0a3933;--base:#3d7690;--tuned:#b06a2c;
 font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);line-height:1.6}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--page);color:var(--ink);line-height:1.6}
 main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 56px}
 .hero{text-align:center;padding:56px 0 26px}.brand{color:var(--green);font-weight:800;letter-spacing:.02em}
 .hero h1{margin:6px 0 10px;font-size:clamp(2rem,4.6vw,3.1rem);letter-spacing:-.045em;line-height:1.2}
@@ -303,7 +348,16 @@ border-radius:14px;box-shadow:0 14px 34px rgba(10,57,51,.16);z-index:5;padding:6
 .panel button:hover,.panel button:focus-visible{background:#eef6f3;outline:0}
 .panel .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{flex:none;font-size:.75rem;border-radius:6px;padding:1px 7px;background:#e7f1ee;color:var(--green)}
 #status{margin:22px 0 0;text-align:center;color:var(--muted);min-height:1.6em}#status[data-state=error]{color:#b03a2e}
-.evidence{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 18px}
+.basis{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.graph{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.graph-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.graph-head b{font-size:.85rem;color:var(--green)}.tabs{display:flex;gap:4px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#focus{display:block;width:100%;height:auto;margin-top:6px}#overview{display:block;width:100%;height:330px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.evidence{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 18px}
 .evidence b{font-size:.85rem;color:var(--green)}.evidence pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;font-size:.95rem}
 #rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#rules button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;cursor:pointer}
 #rules button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -318,7 +372,7 @@ border-radius:14px;box-shadow:0 14px 34px rgba(10,57,51,.16);z-index:5;padding:6
 .again{align-self:flex-start;margin-top:10px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:0}
 .again:disabled{opacity:.4;cursor:not-allowed}
 footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
-@media(max-width:760px){.answers{grid-template-columns:1fr}.search{flex-direction:column}.search button{align-self:stretch}}
+@media(max-width:760px){.answers,.basis{grid-template-columns:1fr}.search{flex-direction:column}.search button{align-self:stretch}}
 </style></head><body><main>
 <section class="hero">
   <div class="brand">알콩약콩</div>
@@ -338,7 +392,15 @@ footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
 </div>
 <p id="status"></p>
 <section id="result" hidden>
-  <div class="evidence"><b>지식그래프에서 찾은 DUR 근거 · 두 모델에 똑같이 전달해요</b><div id="rules"></div><pre id="evidence"></pre></div>
+  <div class="basis">
+    <div class="graph"><div class="graph-head"><b>지식그래프에서 근거를 찾은 경로</b>
+      <div class="tabs" role="tablist"><button type="button" role="tab" data-view="focus" aria-selected="true">답변에 쓰인 경로</button>
+        <button type="button" role="tab" data-view="overview" aria-selected="false">전체 그래프</button></div></div>
+      <svg id="focus" role="img" aria-label="답변에 쓰인 지식그래프 경로"></svg><canvas id="overview" hidden></canvas>
+      <div class="legend"><span><i style="background:var(--base)"></i>제품</span><span><i style="background:var(--green)"></i>성분</span>
+        <span><i style="background:var(--tuned)"></i>DUR 금기 규칙</span><span id="graph-note"></span></div></div>
+    <div class="evidence"><b>찾은 DUR 근거 · 두 모델에 똑같이 전달해요</b><div id="rules"></div><pre id="evidence"></pre></div>
+  </div>
   <div class="answers">
     <article class="answer base"><header><h2>Kanana<span>학습 전</span></h2><small id="base-time"></small></header>
       <div class="text waiting" id="base-text"></div><button type="button" class="again" data-stage="base">이 답변만 다시 생성</button></article>
@@ -362,7 +424,7 @@ function setBusy(value) {
 function setKind(value) { kind = value; for (const b of document.querySelectorAll(".kinds button")) b.setAttribute("aria-pressed", String(b.dataset.kind === value)); }
 function clearAnswer(stage, text) { const box = $(stage + "-text"); box.textContent = text || ""; box.className = "text waiting"; $(stage + "-time").textContent = ""; }
 function choose(rule) {
-  current = rule; $("evidence").textContent = rule.evidence;
+  current = rule; $("evidence").textContent = rule.evidence; drawGraph();
   for (const b of $("rules").children) b.setAttribute("aria-pressed", String(b.dataset.id === rule.id));
 }
 async function ask(preferred, forcedKind) {
@@ -418,6 +480,121 @@ async function generate(stages, locked) {
   for (const stage of stages) await stream(stage);
   setBusy(false);
 }
+const COLORS = {product: "#3d7690", ingredient: "#00745f", dur_rule: "#b06a2c"};
+const SVGNS = "http://www.w3.org/2000/svg";
+let view = "focus", overview = null, layout = null;
+function svg(tag, attrs, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function shorten(text, n) { return text.length > n ? text.slice(0, n - 1) + "…" : text; }
+function drawFocus() {
+  const {nodes, edges, more} = current.path, box = $("focus"), W = 540, row = 40, column = {product: 0, ingredient: 1, dur_rule: 2};
+  const xs = [78, 268, 448], counts = [0, 0, 0], at = {};
+  for (const node of nodes) { const c = column[node.type]; at[node.id] = {x: xs[c], y: 34 + counts[c]++ * row, node}; }
+  const H = Math.max(...counts) * row + 30;
+  box.setAttribute("viewBox", `0 0 ${W} ${H}`); box.replaceChildren();
+  ["질문 속 제품", "성분", "DUR 금기 규칙"].forEach((t, i) => box.append(svg("text", {x: xs[i], y: 13, "text-anchor": "middle", "font-size": 12, fill: "#5b716b"}, t)));
+  for (const [a, b] of edges) {
+    const p = at[a], q = at[b], hot = p.node.path && q.node.path, mid = (p.x + q.x) / 2;
+    box.append(svg("path", {d: `M${p.x} ${p.y} C${mid} ${p.y} ${mid} ${q.y} ${q.x} ${q.y}`, fill: "none",
+      stroke: hot ? "#00745f" : "#c9d8d3", "stroke-width": hot ? 3 : 1.2, "stroke-dasharray": hot ? "" : "4 4"}));
+  }
+  for (const {x, y, node} of Object.values(at)) {
+    const w = node.type === "ingredient" ? 120 : 150, g = svg("g", {opacity: node.path ? 1 : .55});
+    g.append(svg("title", {}, node.label));
+    g.append(svg("rect", {x: x - w / 2, y: y - 14, width: w, height: 28, rx: node.type === "ingredient" ? 14 : 7,
+      fill: node.path ? COLORS[node.type] : "#fff", stroke: COLORS[node.type], "stroke-width": node.path ? 0 : 1.2}));
+    g.append(svg("text", {x, y: y + 4.5, "text-anchor": "middle", "font-size": 13, "font-weight": node.path ? 700 : 400,
+      fill: node.path ? "#fff" : "#14302b"}, shorten(node.label, node.type === "ingredient" ? 9 : 11)));
+    box.append(g);
+  }
+  const hidden = Object.values(more).reduce((a, b) => a + b, 0);
+  $("graph-note").textContent = hidden ? `· 같은 성분에 연결된 노드 ${hidden}개는 생략` : "";
+}
+function computeLayout() {
+  const pos = {}, nb = {}, type = {}, label = {};
+  for (const [id, t, l] of overview.nodes) { type[id] = t; label[id] = l; nb[id] = []; }
+  for (const [a, b] of overview.edges) { nb[a].push(b); nb[b].push(a); }
+  const ingredients = overview.nodes.filter(n => n[1] === "ingredient").map(n => n[0]).sort((a, b) => nb[b].length - nb[a].length);
+  ingredients.forEach((id, k) => { const r = 26 * Math.sqrt(k + .5), t = k * 2.39996; pos[id] = [r * Math.cos(t), r * Math.sin(t)]; });
+  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+  for (const [id, t] of overview.nodes) {
+    if (t === "ingredient") continue;
+    const anchors = nb[id].filter(n => pos[n] && type[n] === "ingredient");
+    const cx = anchors.reduce((s, n) => s + pos[n][0], 0) / (anchors.length || 1), cy = anchors.reduce((s, n) => s + pos[n][1], 0) / (anchors.length || 1);
+    const a = hash(id) * 6.283, d = 6 + hash(id + "r") * (anchors.length > 1 ? 10 : 24);
+    pos[id] = [cx + d * Math.cos(a), cy + d * Math.sin(a)];
+  }
+  // 격자로 가까운 노드끼리만 밀어내는 간단한 힘 기반 배치. 한 번만 계산한다.
+  const ids = Object.keys(pos), cell = 18;
+  for (let step = 0; step < 160; step++) {
+    const heat = 1 - step / 160, grid = new Map(), move = {};
+    for (const id of ids) { move[id] = [0, 0]; const key = Math.floor(pos[id][0] / cell) + "," + Math.floor(pos[id][1] / cell); (grid.get(key) || grid.set(key, []).get(key)).push(id); }
+    for (const id of ids) {
+      const [x, y] = pos[id], gx = Math.floor(x / cell), gy = Math.floor(y / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const other of grid.get((gx + dx) + "," + (gy + dy)) || []) {
+        if (other === id) continue;
+        const ox = x - pos[other][0], oy = y - pos[other][1], d2 = ox * ox + oy * oy + .01;
+        if (d2 < cell * cell) { const f = 60 / d2; move[id][0] += ox * f; move[id][1] += oy * f; }
+      }
+    }
+    for (const [a, b] of overview.edges) {
+      const ox = pos[b][0] - pos[a][0], oy = pos[b][1] - pos[a][1], d = Math.hypot(ox, oy) + .01, f = (d - 14) * .04 / d;
+      move[a][0] += ox * f; move[a][1] += oy * f; move[b][0] -= ox * f; move[b][1] -= oy * f;
+    }
+    for (const id of ids) {
+      const m = move[id], g = .004, len = Math.hypot(m[0], m[1]) || 1, cap = Math.min(len, 6 * heat + .5);
+      pos[id][0] += m[0] / len * cap - pos[id][0] * g; pos[id][1] += m[1] / len * cap - pos[id][1] * g;
+    }
+  }
+  const xs = Object.values(pos).map(p => p[0]), ys = Object.values(pos).map(p => p[1]);
+  return {pos, type, label, nb, bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
+}
+async function drawOverview() {
+  if (!overview) { overview = await fetch("/api/graph").then(r => r.json()); layout = computeLayout(); }
+  const canvas = $("overview"), ratio = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * ratio; canvas.height = H * ratio;
+  const ctx = canvas.getContext("2d"); ctx.scale(ratio, ratio); ctx.clearRect(0, 0, W, H);
+  const [x0, y0, x1, y1] = layout.bounds, k = Math.min((W - 30) / (x1 - x0), (H - 30) / (y1 - y0));
+  const P = id => [15 + (layout.pos[id][0] - x0) * k + (W - 30 - (x1 - x0) * k) / 2, 15 + (layout.pos[id][1] - y0) * k];
+  const hot = new Set(current ? current.path.nodes.filter(n => n.path).map(n => n.id) : []);
+  ctx.strokeStyle = "rgba(20,48,43,.08)"; ctx.lineWidth = .6; ctx.beginPath();
+  for (const [a, b] of overview.edges) { const p = P(a), q = P(b); ctx.moveTo(...p); ctx.lineTo(...q); }
+  ctx.stroke();
+  for (const [id, t] of overview.nodes) { const [x, y] = P(id); ctx.fillStyle = COLORS[t] + (hot.size ? "66" : "aa"); ctx.beginPath(); ctx.arc(x, y, t === "ingredient" ? 2.8 : 1.6, 0, 6.283); ctx.fill(); }
+  ctx.strokeStyle = "#e0262d"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
+  for (const [a, b] of overview.edges) if (hot.has(a) && hot.has(b)) { ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); }
+  ctx.stroke();
+  for (const id of hot) {
+    const [x, y] = P(id); ctx.fillStyle = COLORS[layout.type[id]]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill(); ctx.stroke();
+  }
+  // 이름표는 경로 오른쪽 바깥에 세로로 겹치지 않게 놓고 가는 선으로 잇는다.
+  ctx.font = "600 12px Pretendard, 'Noto Sans KR', sans-serif";
+  const marks = [...hot].map(id => ({id, p: P(id)})).sort((a, b) => a.p[1] - b.p[1]);
+  const right = Math.max(...marks.map(m => m.p[0])) + 26, lx = Math.min(right, W - 150);
+  let last = -Infinity;
+  for (const m of marks) {
+    const ly = Math.max(m.p[1], last + 20); last = ly;
+    const text = shorten(layout.label[m.id], 15), w = ctx.measureText(text).width + 12;
+    ctx.strokeStyle = "#e0262d88"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...m.p); ctx.lineTo(lx, ly); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = COLORS[layout.type[m.id]]; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(lx, ly - 10, w, 20, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#14302b"; ctx.fillText(text, lx + 6, ly + 4);
+  }
+  $("graph-note").textContent = `· 전체 노드 ${overview.nodes.length.toLocaleString()}개 · 연결 ${overview.edges.length.toLocaleString()}개 중 빨간 선이 이번 근거`;
+}
+function drawGraph() {
+  if (!current) return;
+  $("focus").toggleAttribute("hidden", view !== "focus"); $("overview").hidden = view !== "overview";
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.view === view));
+  if (view === "focus") drawFocus(); else drawOverview();
+}
+for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => { view = b.dataset.view; drawGraph(); });
+addEventListener("resize", () => { if (view === "overview" && current) drawOverview(); });
 $("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
 $("question").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(); }
