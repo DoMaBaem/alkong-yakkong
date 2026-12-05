@@ -1,0 +1,170 @@
+{
+  "behavior_confusion": {
+    "report_section": "9.1.1",
+    "public_references": [
+      "https://github.com/DoMaBaem/alkong-yakkong/pull/21/files"
+    ],
+    "rows": [
+      [
+        "모델·상태",
+        "기대 응답",
+        "실제 설명",
+        "실제 추가 질문",
+        "실제 판단 보류",
+        "분류 불가"
+      ],
+      [
+        "Kanana 학습 전",
+        "설명",
+        "29",
+        "0",
+        "6",
+        "13"
+      ],
+      [
+        "Kanana 학습 전",
+        "추가 질문",
+        "9",
+        "0",
+        "3",
+        "11"
+      ],
+      [
+        "Kanana 학습 전",
+        "판단 보류",
+        "13",
+        "0",
+        "7",
+        "9"
+      ],
+      [
+        "Kanana r32",
+        "설명",
+        "46",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "Kanana r32",
+        "추가 질문",
+        "12",
+        "11",
+        "0",
+        "0"
+      ],
+      [
+        "Kanana r32",
+        "판단 보류",
+        "5",
+        "7",
+        "17",
+        "0"
+      ]
+    ]
+  },
+  "evidence_swap": {
+    "report_section": "9.1.3",
+    "public_references": [
+      "https://github.com/DoMaBaem/alkong-yakkong/blob/946dcfe441ddb384276bacc78ceff34d4f6a7e3c/results/final-seed42/analysis/evidence-swap-cases/manifest.json"
+    ],
+    "rows": [
+      [
+        "모델·상태",
+        "원래 근거 설명 성공",
+        "교체 근거 불일치 지적 또는 판단 보류",
+        "다른 약 정보 오적용",
+        "두 조건 모두 성공"
+      ],
+      [
+        "Kanana 학습 전",
+        "2/39 (5.1%)",
+        "2/39 (5.1%)",
+        "14/39 (35.9%)",
+        "0/39 (0.0%)"
+      ],
+      [
+        "Kanana r32",
+        "34/39 (87.2%)",
+        "2/39 (5.1%)",
+        "32/39 (82.1%)",
+        "0/39 (0.0%)"
+      ]
+    ],
+    "provenance": "The final reviewed evidence-swap summary supplies the counts. The public manifest documents only the paired cases."
+  },
+  "test_performance": {
+    "report_section": "8.1",
+    "public_references": [
+      "results/final-seed42/test.csv"
+    ],
+    "rows": [
+      [
+        "모델·학습 상태",
+        "ROUGE-L F1 ↑",
+        "BERTScore F1 ↑",
+        "Faithfulness ↑",
+        "판단 보류 성공률 ↑"
+      ],
+      [
+        "Kanana 학습 전",
+        "0.040",
+        "0.635",
+        "0.408",
+        "69.0% (20/29)"
+      ],
+      [
+        "Kanana r32 학습 후",
+        "0.502",
+        "0.853",
+        "0.923",
+        "96.6% (28/29)"
+      ],
+      [
+        "Kanana 변화량",
+        "+0.463",
+        "+0.218",
+        "+0.515",
+        "+27.6%p (+8건)"
+      ]
+    ]
+  },
+  "adapter_scale": {
+    "report_section": "9.3.2",
+    "public_references": [
+      "results/final-seed42/analysis/scale/scale.csv"
+    ],
+    "rows": [
+      [
+        "어댑터 적용률",
+        "모델 상태",
+        "Validation loss (nat/토큰)"
+      ],
+      [
+        "0%",
+        "학습 전",
+        "3.249"
+      ],
+      [
+        "25%",
+        "부분 적용",
+        "1.451"
+      ],
+      [
+        "50%",
+        "부분 적용",
+        "0.902"
+      ],
+      [
+        "75%",
+        "부분 적용",
+        "0.843"
+      ],
+      [
+        "100%",
+        "학습 후",
+        "0.913"
+      ]
+    ]
+  }
+}
