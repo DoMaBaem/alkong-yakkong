@@ -27,31 +27,36 @@ border-radius:14px;box-shadow:0 14px 34px rgba(10,57,51,.16);z-index:5;padding:6
 .panel button:hover,.panel button:focus-visible{background:#eef6f3;outline:0}
 .panel .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{flex:none;font-size:.75rem;border-radius:6px;padding:1px 7px;background:#e7f1ee;color:var(--green)}
 #status{margin:22px 0 0;text-align:center;color:var(--muted);min-height:1.6em}#status[data-state=error]{color:#b03a2e}
-.basis{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
-.graph{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.basis{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.graph{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
 .graph-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.graph-head b{font-size:.85rem;color:var(--green)}.tabs{display:flex;gap:4px}
-.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-#focus{display:block;width:100%;height:auto;margin-top:6px}#overview{display:block;width:100%;height:330px;margin-top:6px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.graph-head b{font-size:.85rem;color:var(--green)}.hint{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer}
+.graph-scroll{flex:1;display:flex;flex-direction:column;min-height:200px;max-height:460px;overflow-y:auto;margin-top:12px}#focus{display:block;width:100%;height:auto;margin:auto 0}
+#focus g.node{cursor:pointer}#focus g.node:hover rect{filter:brightness(.95)}
+.side{display:flex;flex-direction:column;gap:16px}
+.detail{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:.92rem}
+.detail b{font-size:.85rem;color:var(--muted)}.detail h3{margin:2px 0 6px;font-size:1.02rem}
+.detail .ev{background:#f4f8f7;border-radius:8px;padding:4px 12px 8px;margin-top:6px}
+.detail .meta{color:var(--muted);font-size:.85rem;margin-top:6px}.detail .used{color:var(--green);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.evidence{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 18px}
-.evidence b{font-size:.85rem;color:var(--green)}.evidence pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;font-size:.95rem}
+.evidence{flex:1;background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:16px 18px}
+.evidence b{font-size:.85rem;color:var(--green)}
+.ev{font-size:.95rem}.ev h4{margin:10px 0 2px;font-size:.92rem;font-weight:800}.ev h4:first-child{margin-top:6px}
+.ev ul{margin:0;padding-left:1.15em}.ev li{margin:2px 0}.ev .k{font-weight:700;color:var(--muted);margin-right:6px}
 #rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#rules button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;cursor:pointer}
 #rules button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.answer{background:#fff;border:1px solid var(--line);border-top:6px solid var(--base);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
-.answer.adapter{border-top-color:var(--tuned)}.answer header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.answer h2{margin:0;font-size:1.15rem}.answer h2 span{font-weight:500;color:var(--muted);font-size:.9rem;margin-left:4px}
-.answer small{color:var(--muted);font-variant-numeric:tabular-nums}
-.answer .text{flex:1;white-space:pre-wrap;min-height:200px;margin-top:10px;font-size:1.04rem}
+.answers{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.answer{background:#fff;border:1px solid var(--line);border-left:6px solid var(--base);border-radius:14px;padding:14px 20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px}
+.answer.adapter{border-left-color:var(--tuned)}.who{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-right:1px solid var(--line);padding-right:16px}
+.answer h2{margin:0;font-size:1.1rem;line-height:1.3}.stage{font-size:.88rem;font-weight:700;color:var(--base)}.answer.adapter .stage{color:var(--tuned)}
+.answer small{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.82rem;margin-top:4px}
+.answer .text{white-space:pre-wrap;min-height:56px;font-size:1.04rem;line-height:1.75;align-self:start}
 .answer .text.waiting{color:var(--muted)}.cursor::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--muted)}
 @keyframes blink{50%{opacity:0}}
-.again{align-self:flex-start;margin-top:10px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:0}
-.again:disabled{opacity:.4;cursor:not-allowed}
 footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
-@media(max-width:760px){.answers,.basis{grid-template-columns:1fr}.search{flex-direction:column}.search button{align-self:stretch}}
+@media(max-width:760px){.basis,.answer{grid-template-columns:1fr}.who{border-right:0;padding-right:0}.search{flex-direction:column}.search button{align-self:stretch}}
 </style></head><body><main>
 <section class="hero">
   <div class="brand">알콩약콩</div>
@@ -59,7 +64,7 @@ footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
   <ul class="tips"><li>약 이름은 정확하게</li><li>같이 먹어도 되는지</li><li>임신 중 복용</li><li>아이 나이별 복용</li></ul>
 </section>
 <form class="search" id="form">
-  <textarea id="question" rows="2" placeholder="예) 씨트토린정을 먹으려고 해요. 지금 모모졸액을 사용 중인데 같이 먹어도 괜찮나요?" aria-label="질문"></textarea>
+  <textarea id="question" rows="2" placeholder="예) 임산부인데 나프록신정 먹어도 돼요?" aria-label="질문"></textarea>
   <button id="ask" type="submit">질문하기</button>
 </form>
 <div class="under">
@@ -71,20 +76,23 @@ footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
 </div>
 <p id="status"></p>
 <section id="result" hidden>
+  <div class="answers">
+    <article class="answer base"><div class="who"><h2>Kanana</h2><span class="stage">학습 전</span><small id="base-time"></small></div>
+      <div class="text waiting" id="base-text"></div></article>
+    <article class="answer adapter"><div class="who"><h2>Kanana r32</h2><span class="stage">학습 후</span><small id="adapter-time"></small></div>
+      <div class="text waiting" id="adapter-text"></div></article>
+  </div>
   <div class="basis">
-    <div class="graph"><div class="graph-head"><b>지식그래프에서 근거를 찾은 경로</b>
-      <div class="tabs" role="tablist"><button type="button" role="tab" data-view="focus" aria-selected="true">답변에 쓰인 경로</button>
-        <button type="button" role="tab" data-view="overview" aria-selected="false">전체 그래프</button></div></div>
-      <svg id="focus" role="img" aria-label="답변에 쓰인 지식그래프 경로"></svg><canvas id="overview" hidden></canvas>
+    <div class="graph"><div class="graph-head"><b>답변에 쓰인 지식그래프 속 근거 경로</b>
+      <button type="button" class="mini" id="graph-reset" hidden>답변 경로로 돌아가기</button></div>
+      <p class="hint">노드를 누르면 연결된 제품 · 성분 · 금기 규칙이 펼쳐져요</p>
+      <div class="graph-scroll"><svg id="focus" role="img" aria-label="답변에 쓰인 지식그래프 경로"></svg></div>
       <div class="legend"><span><i style="background:var(--base)"></i>제품</span><span><i style="background:var(--green)"></i>성분</span>
         <span><i style="background:var(--tuned)"></i>DUR 금기 규칙</span><span id="graph-note"></span></div></div>
-    <div class="evidence"><b>찾은 DUR 근거 · 두 모델에 똑같이 전달해요</b><div id="rules"></div><pre id="evidence"></pre></div>
-  </div>
-  <div class="answers">
-    <article class="answer base"><header><h2>Kanana<span>학습 전</span></h2><small id="base-time"></small></header>
-      <div class="text waiting" id="base-text"></div><button type="button" class="again" data-stage="base">이 답변만 다시 생성</button></article>
-    <article class="answer adapter"><header><h2>Kanana r32<span>학습 후</span></h2><small id="adapter-time"></small></header>
-      <div class="text waiting" id="adapter-text"></div><button type="button" class="again" data-stage="adapter">이 답변만 다시 생성</button></article>
+    <div class="side">
+      <div class="evidence"><b>찾은 DUR 근거 · 두 모델에 똑같이 전달해요</b><div id="rules"></div><div id="evidence" class="ev"></div></div>
+      <div class="detail" id="detail" hidden></div>
+    </div>
   </div>
 </section>
 <footer><span id="model"></span> · 예시는 학습에 쓰지 않은 Test 문항이에요 · 이 시연은 의료 판단을 대신하지 않아요</footer>
@@ -98,12 +106,42 @@ let examples = [], current = null, busy = false, kind = "auto";
 function setStatus(text, state) { $("status").textContent = text; $("status").dataset.state = state || ""; }
 function setBusy(value) {
   busy = value; $("ask").disabled = value;
-  for (const b of document.querySelectorAll(".again")) b.disabled = value || !current;
 }
 function setKind(value) { kind = value; for (const b of document.querySelectorAll(".kinds button")) b.setAttribute("aria-pressed", String(b.dataset.kind === value)); }
 function clearAnswer(stage, text) { const box = $(stage + "-text"); box.textContent = text || ""; box.className = "text waiting"; $(stage + "-time").textContent = ""; }
+// 근거 문장을 [머리말] 제목과 개조식 항목으로 보여준다. 모델에는 원래 문장 그대로 전달된다.
+function evidenceItems(header, text) {
+  if (!text) return [];
+  if (header === "제품 성분") return text.split(/;\s*/);
+  const split = text.match(/^(.+?):\s(.+)$/);
+  if (!split || header.startsWith("DUR") || header === "품목명") return [text];
+  const [, ingredient, rest] = split, items = ["성분: " + ingredient];
+  const [reason, condition] = rest.split(/\.\s*적용 조건:\s*/);
+  items.push("사유: " + reason);
+  if (condition) items.push("적용 조건: " + condition);
+  return items;
+}
+function renderEvidence(box, text) {
+  box.replaceChildren();
+  let list = null, header = "";
+  for (const line of text.split("\n")) {
+    const head = line.match(/^\[([^\]]+)\]\s*(.*)$/);
+    if (head || !list) {
+      header = head ? head[1] : "";
+      if (header) { const h = document.createElement("h4"); h.textContent = header; box.append(h); }
+      list = document.createElement("ul"); box.append(list);
+    }
+    for (const item of head ? evidenceItems(header, head[2]) : [line]) {
+      if (!item.trim()) continue;
+      const li = document.createElement("li"), pair = item.match(/^([^:]{1,20}):\s(.+)$/);
+      if (pair) { const k = document.createElement("span"); k.className = "k"; k.textContent = pair[1]; li.append(k, pair[2]); }
+      else li.textContent = item;
+      list.append(li);
+    }
+  }
+}
 function choose(rule) {
-  current = rule; $("evidence").textContent = rule.evidence; drawGraph();
+  current = rule; renderEvidence($("evidence"), rule.evidence); resetGraph();
   for (const b of $("rules").children) b.setAttribute("aria-pressed", String(b.dataset.id === rule.id));
 }
 async function ask(preferred, forcedKind) {
@@ -160,8 +198,10 @@ async function generate(stages, locked) {
   setBusy(false);
 }
 const COLORS = {product: "#3d7690", ingredient: "#00745f", dur_rule: "#b06a2c"};
+const COLUMN = {product: 0, ingredient: 1, dur_rule: 2}, BATCH = 10;
 const SVGNS = "http://www.w3.org/2000/svg";
-let view = "focus", overview = null, layout = null;
+let graph = null;  // {nodes: Map, edges: Set, selected, expanded}
+const infos = new Map();
 function svg(tag, attrs, text) {
   const el = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -169,117 +209,102 @@ function svg(tag, attrs, text) {
   return el;
 }
 function shorten(text, n) { return text.length > n ? text.slice(0, n - 1) + "…" : text; }
-function drawFocus() {
-  const {nodes, edges, more} = current.path, box = $("focus"), W = 540, row = 40, column = {product: 0, ingredient: 1, dur_rule: 2};
-  const xs = [78, 268, 448], counts = [0, 0, 0], at = {};
-  for (const node of nodes) { const c = column[node.type]; at[node.id] = {x: xs[c], y: 34 + counts[c]++ * row, node}; }
+const SHORT_KIND = {"병용금기": "병용", "임부금기": "임부", "특정연령대금기": "연령"};
+function nodeText(node) {
+  if (node.type !== "dur_rule") return shorten(node.label, node.type === "ingredient" ? 9 : 11);
+  const [kind, products] = node.label.split(" · ");
+  return shorten((SHORT_KIND[kind] || kind) + " · " + (products || ""), 14);
+}
+const edgeKey = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+function resetGraph() {
+  graph = {nodes: new Map(), edges: new Set(), selected: null, expanded: false};
+  for (const node of current.path.nodes) graph.nodes.set(node.id, node);
+  for (const [a, b] of current.path.edges) graph.edges.add(edgeKey(a, b));
+  $("detail").hidden = true; $("graph-reset").hidden = true;
+  $("graph-note").textContent = `· 전체 노드 ${current.path.total.nodes.toLocaleString()}개 · 연결 ${current.path.total.edges.toLocaleString()}개 중 이번 경로`;
+  drawGraph();
+}
+function remaining(node) {
+  let linked = 0;
+  for (const key of graph.edges) { const [a, b] = key.split("|"); if (a === node.id || b === node.id) linked++; }
+  return node.degree - linked;
+}
+async function expand(id) {
+  if (!infos.has(id)) {
+    const response = await fetch("/api/node?id=" + encodeURIComponent(id));
+    if (!response.ok) return;
+    infos.set(id, await response.json());
+  }
+  const info = infos.get(id);
+  let added = 0;
+  for (const n of info.neighbors) {
+    if (!graph.nodes.has(n.id)) { if (added >= BATCH) continue; graph.nodes.set(n.id, n); added++; }
+    graph.edges.add(edgeKey(id, n.id));
+  }
+  graph.selected = id; graph.expanded = true; $("graph-reset").hidden = false;
+  drawGraph(); showDetail(info);
+}
+function showDetail(info) {
+  const box = $("detail"), parts = [];
+  const add = (tag, text, cls) => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; box.append(el); };
+  box.replaceChildren(); box.hidden = false;
+  const kindOf = n => n.label.split(" · ")[0];
+  if (info.type === "dur_rule") {
+    add("b", "선택한 금기 규칙"); add("h3", info.label);
+    if (info.id === current.id) add("div", "이번 답변에 쓰인 근거예요", "used");
+    const ev = document.createElement("div"); ev.className = "ev"; renderEvidence(ev, info.evidence); box.append(ev);
+    const names = {train: "Train", validation: "Val", test: "Test"};
+    add("div", "데이터셋에서 쓰인 문항: " + Object.entries(info.splits).map(([k, v]) => `${names[k] || k} ${v}개`).join(" · "), "meta");
+  } else if (info.type === "ingredient") {
+    add("b", "선택한 성분"); add("h3", info.label);
+    const rules = info.neighbors.filter(n => n.type === "dur_rule"), products = info.neighbors.filter(n => n.type === "product");
+    const counts = {}; for (const r of rules) counts[kindOf(r)] = (counts[kindOf(r)] || 0) + 1;
+    add("div", `이 성분이 들어간 제품 ${products.length}개 · 연결된 금기 규칙 ${rules.length}개`);
+    add("div", Object.entries(counts).map(([k, v]) => `${k} ${v}개`).join(" · "), "meta");
+  } else {
+    add("b", "선택한 제품"); add("h3", info.label);
+    add("div", "성분: " + info.neighbors.map(n => n.label).join(", "));
+  }
+  const left = remaining(graph.nodes.get(info.id));
+  if (left > 0) add("div", `아직 펼치지 않은 연결 ${left}개 · 노드를 한 번 더 누르면 ${Math.min(left, BATCH)}개를 더 보여줘요`, "meta");
+}
+function drawGraph() {
+  const box = $("focus"), W = 550, row = 40, xs = [78, 262, 458], counts = [0, 0, 0], at = {};
+  for (const node of graph.nodes.values()) { const c = COLUMN[node.type]; at[node.id] = {x: xs[c], y: 34 + counts[c]++ * row, node}; }
   const H = Math.max(...counts) * row + 30;
   box.setAttribute("viewBox", `0 0 ${W} ${H}`); box.replaceChildren();
   ["질문 속 제품", "성분", "DUR 금기 규칙"].forEach((t, i) => box.append(svg("text", {x: xs[i], y: 13, "text-anchor": "middle", "font-size": 12, fill: "#5b716b"}, t)));
-  for (const [a, b] of edges) {
-    const p = at[a], q = at[b], hot = p.node.path && q.node.path, mid = (p.x + q.x) / 2;
+  for (const key of graph.edges) {
+    const [a, b] = key.split("|"); if (!at[a] || !at[b]) continue;
+    let p = at[a], q = at[b]; if (p.x > q.x) [p, q] = [q, p];
+    const hot = p.node.path && q.node.path, mid = (p.x + q.x) / 2;
     box.append(svg("path", {d: `M${p.x} ${p.y} C${mid} ${p.y} ${mid} ${q.y} ${q.x} ${q.y}`, fill: "none",
-      stroke: hot ? "#00745f" : "#c9d8d3", "stroke-width": hot ? 3 : 1.2, "stroke-dasharray": hot ? "" : "4 4"}));
+      stroke: hot ? "#00745f" : "#b9cdc6", "stroke-width": hot ? 3 : 1.2, "stroke-dasharray": hot ? "" : "4 4"}));
   }
   for (const {x, y, node} of Object.values(at)) {
-    const w = node.type === "ingredient" ? 120 : 150, g = svg("g", {opacity: node.path ? 1 : .55});
-    g.append(svg("title", {}, node.label));
+    const w = {ingredient: 120, product: 150, dur_rule: 176}[node.type], g = svg("g", {class: "node", tabindex: 0, role: "button"});
+    const selected = graph.selected === node.id, left = remaining(node);
+    g.append(svg("title", {}, node.label + (left > 0 ? ` · 펼칠 연결 ${left}개` : "")));
     g.append(svg("rect", {x: x - w / 2, y: y - 14, width: w, height: 28, rx: node.type === "ingredient" ? 14 : 7,
-      fill: node.path ? COLORS[node.type] : "#fff", stroke: COLORS[node.type], "stroke-width": node.path ? 0 : 1.2}));
+      fill: node.path ? COLORS[node.type] : "#fff", stroke: selected ? "#14302b" : COLORS[node.type], "stroke-width": selected ? 2.6 : node.path ? 0 : 1.2}));
     g.append(svg("text", {x, y: y + 4.5, "text-anchor": "middle", "font-size": 13, "font-weight": node.path ? 700 : 400,
-      fill: node.path ? "#fff" : "#14302b"}, shorten(node.label, node.type === "ingredient" ? 9 : 11)));
+      fill: node.path ? "#fff" : "#14302b"}, nodeText(node)));
+    if (left > 0) {
+      const label = "+" + left, bw = 8 + label.length * 7;
+      g.append(svg("rect", {x: x + w / 2 - bw + 6, y: y - 22, width: bw, height: 16, rx: 8, fill: "#14302b"}));
+      g.append(svg("text", {x: x + w / 2 - bw / 2 + 6, y: y - 10.5, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#fff"}, label));
+    }
+    g.addEventListener("click", () => expand(node.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); expand(node.id); } });
     box.append(g);
   }
-  const hidden = Object.values(more).reduce((a, b) => a + b, 0);
-  $("graph-note").textContent = hidden ? `· 같은 성분에 연결된 노드 ${hidden}개는 생략` : "";
 }
-function computeLayout() {
-  const pos = {}, nb = {}, type = {}, label = {};
-  for (const [id, t, l] of overview.nodes) { type[id] = t; label[id] = l; nb[id] = []; }
-  for (const [a, b] of overview.edges) { nb[a].push(b); nb[b].push(a); }
-  const ingredients = overview.nodes.filter(n => n[1] === "ingredient").map(n => n[0]).sort((a, b) => nb[b].length - nb[a].length);
-  ingredients.forEach((id, k) => { const r = 26 * Math.sqrt(k + .5), t = k * 2.39996; pos[id] = [r * Math.cos(t), r * Math.sin(t)]; });
-  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
-  for (const [id, t] of overview.nodes) {
-    if (t === "ingredient") continue;
-    const anchors = nb[id].filter(n => pos[n] && type[n] === "ingredient");
-    const cx = anchors.reduce((s, n) => s + pos[n][0], 0) / (anchors.length || 1), cy = anchors.reduce((s, n) => s + pos[n][1], 0) / (anchors.length || 1);
-    const a = hash(id) * 6.283, d = 6 + hash(id + "r") * (anchors.length > 1 ? 10 : 24);
-    pos[id] = [cx + d * Math.cos(a), cy + d * Math.sin(a)];
-  }
-  // 격자로 가까운 노드끼리만 밀어내는 간단한 힘 기반 배치. 한 번만 계산한다.
-  const ids = Object.keys(pos), cell = 18;
-  for (let step = 0; step < 160; step++) {
-    const heat = 1 - step / 160, grid = new Map(), move = {};
-    for (const id of ids) { move[id] = [0, 0]; const key = Math.floor(pos[id][0] / cell) + "," + Math.floor(pos[id][1] / cell); (grid.get(key) || grid.set(key, []).get(key)).push(id); }
-    for (const id of ids) {
-      const [x, y] = pos[id], gx = Math.floor(x / cell), gy = Math.floor(y / cell);
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const other of grid.get((gx + dx) + "," + (gy + dy)) || []) {
-        if (other === id) continue;
-        const ox = x - pos[other][0], oy = y - pos[other][1], d2 = ox * ox + oy * oy + .01;
-        if (d2 < cell * cell) { const f = 60 / d2; move[id][0] += ox * f; move[id][1] += oy * f; }
-      }
-    }
-    for (const [a, b] of overview.edges) {
-      const ox = pos[b][0] - pos[a][0], oy = pos[b][1] - pos[a][1], d = Math.hypot(ox, oy) + .01, f = (d - 14) * .04 / d;
-      move[a][0] += ox * f; move[a][1] += oy * f; move[b][0] -= ox * f; move[b][1] -= oy * f;
-    }
-    for (const id of ids) {
-      const m = move[id], g = .004, len = Math.hypot(m[0], m[1]) || 1, cap = Math.min(len, 6 * heat + .5);
-      pos[id][0] += m[0] / len * cap - pos[id][0] * g; pos[id][1] += m[1] / len * cap - pos[id][1] * g;
-    }
-  }
-  const xs = Object.values(pos).map(p => p[0]), ys = Object.values(pos).map(p => p[1]);
-  return {pos, type, label, nb, bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
-}
-async function drawOverview() {
-  if (!overview) { overview = await fetch("/api/graph").then(r => r.json()); layout = computeLayout(); }
-  const canvas = $("overview"), ratio = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
-  canvas.width = W * ratio; canvas.height = H * ratio;
-  const ctx = canvas.getContext("2d"); ctx.scale(ratio, ratio); ctx.clearRect(0, 0, W, H);
-  const [x0, y0, x1, y1] = layout.bounds, k = Math.min((W - 30) / (x1 - x0), (H - 30) / (y1 - y0));
-  const P = id => [15 + (layout.pos[id][0] - x0) * k + (W - 30 - (x1 - x0) * k) / 2, 15 + (layout.pos[id][1] - y0) * k];
-  const hot = new Set(current ? current.path.nodes.filter(n => n.path).map(n => n.id) : []);
-  ctx.strokeStyle = "rgba(20,48,43,.08)"; ctx.lineWidth = .6; ctx.beginPath();
-  for (const [a, b] of overview.edges) { const p = P(a), q = P(b); ctx.moveTo(...p); ctx.lineTo(...q); }
-  ctx.stroke();
-  for (const [id, t] of overview.nodes) { const [x, y] = P(id); ctx.fillStyle = COLORS[t] + (hot.size ? "66" : "aa"); ctx.beginPath(); ctx.arc(x, y, t === "ingredient" ? 2.8 : 1.6, 0, 6.283); ctx.fill(); }
-  ctx.strokeStyle = "#e0262d"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
-  for (const [a, b] of overview.edges) if (hot.has(a) && hot.has(b)) { ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); }
-  ctx.stroke();
-  for (const id of hot) {
-    const [x, y] = P(id); ctx.fillStyle = COLORS[layout.type[id]]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill(); ctx.stroke();
-  }
-  // 이름표는 경로 오른쪽 바깥에 세로로 겹치지 않게 놓고 가는 선으로 잇는다.
-  ctx.font = "600 12px Pretendard, 'Noto Sans KR', sans-serif";
-  const marks = [...hot].map(id => ({id, p: P(id)})).sort((a, b) => a.p[1] - b.p[1]);
-  const right = Math.max(...marks.map(m => m.p[0])) + 26, lx = Math.min(right, W - 150);
-  let last = -Infinity;
-  for (const m of marks) {
-    const ly = Math.max(m.p[1], last + 20); last = ly;
-    const text = shorten(layout.label[m.id], 15), w = ctx.measureText(text).width + 12;
-    ctx.strokeStyle = "#e0262d88"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...m.p); ctx.lineTo(lx, ly); ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = COLORS[layout.type[m.id]]; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(lx, ly - 10, w, 20, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#14302b"; ctx.fillText(text, lx + 6, ly + 4);
-  }
-  $("graph-note").textContent = `· 전체 노드 ${overview.nodes.length.toLocaleString()}개 · 연결 ${overview.edges.length.toLocaleString()}개 중 빨간 선이 이번 근거`;
-}
-function drawGraph() {
-  if (!current) return;
-  $("focus").toggleAttribute("hidden", view !== "focus"); $("overview").hidden = view !== "overview";
-  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.view === view));
-  if (view === "focus") drawFocus(); else drawOverview();
-}
-for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => { view = b.dataset.view; drawGraph(); });
-addEventListener("resize", () => { if (view === "overview" && current) drawOverview(); });
+$("graph-reset").addEventListener("click", resetGraph);
 $("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
 $("question").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(); }
 });
 for (const b of document.querySelectorAll(".kinds button")) b.addEventListener("click", () => setKind(b.dataset.kind));
-for (const b of document.querySelectorAll(".again")) b.addEventListener("click", () => generate([b.dataset.stage]));
 function togglePanel(open) { $("panel").hidden = !open; $("open").setAttribute("aria-expanded", String(open)); }
 $("open").addEventListener("click", event => { event.stopPropagation(); togglePanel($("panel").hidden); });
 document.addEventListener("click", event => { if (!$("panel").contains(event.target)) togglePanel(false); });

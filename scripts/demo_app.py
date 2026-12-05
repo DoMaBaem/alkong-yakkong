@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 import unicodedata
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -76,34 +77,34 @@ class KnowledgeGraph:
         return f"{KINDS[node['kind']]} · " + " + ".join(p["name"] for p in node.get("products", []))
 
     def _node(self, node_id, on_path):
-        return {"id": node_id, "type": self.nodes[node_id]["type"], "label": self.label(node_id), "path": on_path}
+        node = self.nodes[node_id]
+        return {"id": node_id, "type": node["type"], "label": self.label(node_id), "path": on_path,
+                "degree": len(self.neighbors[node_id])}
 
-    def focus(self, rule_id, context=2):
-        """답변에 쓰인 경로(질문 제품 → 성분 → 규칙)와, 경로의 성분에 붙은 이웃 일부."""
+    def focus(self, rule_id):
+        """답변에 쓰인 경로: 질문 속 제품 → 성분 → 규칙. 이웃은 화면에서 노드를 눌러 펼친다."""
         products = [f"product:{i}" for i in self.rules[rule_id]["product_ids"] if f"product:{i}" in self.nodes]
         ingredients = sorted(self.neighbors[rule_id])
-        on_path = {rule_id, *products, *ingredients}
-        nodes = [self._node(n, True) for n in [*products, *ingredients, rule_id]]
         edges = [[p, i] for p in products for i in ingredients if i in self.neighbors[p]]
         edges += [[i, rule_id] for i in ingredients]
-        more, shown = {}, set()
-        for ingredient in ingredients:
-            others = sorted(n for n in self.neighbors[ingredient] if n not in on_path)
-            # 같은 성분의 다른 금기 규칙과 같은 성분을 가진 다른 제품을 종류별로 몇 개씩 보여준다.
-            picked = [n for kind in ("dur_rule", "product")
-                      for n in [o for o in others if self.nodes[o]["type"] == kind][:context]]
-            for node_id in picked:
-                if node_id not in shown:
-                    shown.add(node_id)
-                    nodes.append(self._node(node_id, False))
-                edges.append([node_id, ingredient] if self.nodes[node_id]["type"] == "product" else [ingredient, node_id])
-            more[ingredient] = len(others) - len(picked)
-        return {"nodes": nodes, "edges": edges, "more": more}
+        return {"nodes": [self._node(n, True) for n in [*products, *ingredients, rule_id]], "edges": edges,
+                "total": {"nodes": len(self.nodes), "edges": len(self.edges)}}
 
-    def overview(self):
-        """전체 그래프를 그리기 위한 최소 정보."""
-        return {"nodes": [[n["id"], n["type"], self.label(n["id"])] for n in self.nodes.values()],
-                "edges": [list(edge) for edge in self.edges]}
+    def node(self, node_id):
+        """노드 하나의 정보와 모든 이웃. 규칙이면 근거 문장과 데이터셋에서 쓰인 문항 수를 함께 준다."""
+        if node_id not in self.nodes:
+            return None
+        order = {"dur_rule": 0, "product": 1, "ingredient": 2}
+        neighbors = sorted(self.neighbors[node_id], key=lambda n: (order[self.nodes[n]["type"]], self.label(n), n))
+        info = dict(self._node(node_id, False), neighbors=[self._node(n, False) for n in neighbors])
+        node = self.nodes[node_id]
+        if node["type"] == "dur_rule":
+            splits = defaultdict(int)
+            for source in node.get("qa_sources", []):
+                splits[source["split"]] += 1
+            info.update(kind_label=KINDS[node["kind"]], evidence=node["evidence"],
+                        source_rule_id=node["source_rule_id"], splits=dict(splits))
+        return info
 
     @staticmethod
     def scope(kind, ids):
@@ -260,7 +261,6 @@ def render_page(path, label):
 
 
 def make_handler(graph, models, examples, page_path=PAGE):
-    overview = json.dumps(graph.overview(), ensure_ascii=False, separators=(",", ":"))
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, body, kind="application/json; charset=utf-8"):
@@ -286,8 +286,9 @@ def make_handler(graph, models, examples, page_path=PAGE):
                 self._send(*render_page(page_path, models.label), "text/html; charset=utf-8")
             elif self.path == "/api/examples":
                 self._json(200, examples)
-            elif self.path == "/api/graph":
-                self._send(200, overview)
+            elif self.path.startswith("/api/node?"):
+                info = graph.node(parse_qs(urlparse(self.path).query).get("id", [""])[0])
+                self._json(200, info) if info else self._json(404, {"error": "없는 노드입니다."})
             else:
                 self._json(404, {"error": "없는 경로입니다."})
 

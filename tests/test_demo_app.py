@@ -65,17 +65,24 @@ class GraphLookupTests(unittest.TestCase):
         self.assertEqual((together["kind"], together["status"]), ("interaction", "missing"))
         self.assertEqual(self.graph.lookup("가상하나정 괜찮아요?")["status"], "invalid")
 
-    def test_focus_marks_the_answer_path_and_limits_neighbours(self):
+    def test_focus_is_the_answer_path_with_neighbour_counts(self):
         path = self.graph.focus("rule:ab")
-        hot = {n["id"] for n in path["nodes"] if n["path"]}
-        self.assertEqual(hot, {"product:1", "product:2", "ingredient:A", "ingredient:B", "rule:ab"})
+        self.assertTrue(all(n["path"] for n in path["nodes"]))
+        self.assertEqual({n["id"] for n in path["nodes"]},
+                         {"product:1", "product:2", "ingredient:A", "ingredient:B", "rule:ab"})
         self.assertIn(["product:1", "ingredient:A"], path["edges"])
         self.assertIn(["ingredient:B", "rule:ab"], path["edges"])
-        context = {n["id"]: n["label"] for n in path["nodes"] if not n["path"]}
-        self.assertEqual(context, {"rule:a": "임부금기 · 가상하나정", "rule:a2": "임부금기 · 가상하나정",
-                                   "product:5": "가상셋정"})
-        self.assertEqual(self.graph.focus("rule:ab", context=1)["more"]["ingredient:A"], 1)
-        self.assertEqual(len(self.graph.overview()["edges"]), 7)
+        degree = {n["id"]: n["degree"] for n in path["nodes"]}
+        self.assertEqual(degree["ingredient:A"], 5)  # 제품 2개 + 규칙 3개, 경로 밖 3개는 화면에서 펼친다.
+        self.assertEqual(path["total"], {"nodes": 8, "edges": 7})
+
+    def test_node_lists_every_neighbour_and_rule_details(self):
+        ingredient = self.graph.node("ingredient:A")
+        self.assertEqual([n["id"] for n in ingredient["neighbors"]],
+                         ["rule:ab", "rule:a", "rule:a2", "product:5", "product:1"])
+        rule = self.graph.node("rule:a2")
+        self.assertEqual((rule["label"], rule["evidence"]), ("임부금기 · 가상하나정", "[임부금기] 성분A: 둘째 기록"))
+        self.assertIsNone(self.graph.node("rule:none"))
 
     def test_examples_keep_only_test_rows_whose_evidence_is_found(self):
         rows = [
@@ -120,6 +127,14 @@ class StreamingServerTests(unittest.TestCase):
         self.assertIn("학습 후", text)
         self.assertIn("둘째 기록", text)
         self.assertTrue(events[-1]["done"])
+
+    def test_node_endpoint_returns_neighbours_or_404(self):
+        with urlopen(self.url + "/api/node?id=ingredient%3AB") as response:
+            info = json.loads(response.read())
+        self.assertEqual([n["id"] for n in info["neighbors"]], ["rule:ab", "product:2"])
+        with self.assertRaises(Exception) as caught:
+            urlopen(self.url + "/api/node?id=none")
+        self.assertEqual(caught.exception.code, 404)
 
     def test_generate_rejects_unknown_rule_or_stage(self):
         for body in [{"stage": "adapter", "question": "질문", "rule_id": "rule:none"},
