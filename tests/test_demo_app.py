@@ -1,0 +1,113 @@
+"""No GPU required: graph lookup, Test examples and the streaming HTTP flow with the mock generator."""
+from http.server import ThreadingHTTPServer
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from urllib.request import Request, urlopen
+
+from scripts.demo_app import GRAPH, KnowledgeGraph, MockModels, make_handler
+
+GRAPH_DATA = {
+    "product_aliases": {"가상하나정": ["1"], "가상둘액": ["2"], "같은이름정": ["3", "4"], "가상셋정": ["5"]},
+    "nodes": [
+        {"id": "product:1", "type": "product", "label": "가상하나정"},
+        {"id": "product:2", "type": "product", "label": "가상둘액"},
+        {"id": "product:5", "type": "product", "label": "가상셋정"},
+        {"id": "rule:ab", "type": "dur_rule", "kind": "interaction", "product_ids": ["2", "1"],
+         "source_rule_id": "CB:1", "evidence": "[병용금기] 성분A – 성분B: 가상 사유"},
+        {"id": "rule:a", "type": "dur_rule", "kind": "pregnancy", "product_ids": ["1"],
+         "source_rule_id": "PW:1", "evidence": "[임부금기] 성분A: 첫째 기록"},
+        {"id": "rule:a2", "type": "dur_rule", "kind": "pregnancy", "product_ids": ["1"],
+         "source_rule_id": "PW:2", "evidence": "[임부금기] 성분A: 둘째 기록"},
+    ],
+}
+
+
+class GraphLookupTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "graph.json").write_text(json.dumps(GRAPH_DATA, ensure_ascii=False), encoding="utf-8")
+        self.graph = KnowledgeGraph(self.root / "graph.json")
+
+    def test_interaction_needs_both_products_in_any_order(self):
+        result = self.graph.lookup("가상둘액을 쓰는데 가상하나정이랑 같이 먹어도 돼요?", "interaction")
+        self.assertEqual(result["status"], "found")
+        self.assertEqual([r["id"] for r in result["rules"]], ["rule:ab"])
+        self.assertEqual(self.graph.lookup("가상하나정만 먹어요", "interaction")["status"], "missing")
+
+    def test_name_boundaries_ambiguity_and_unknown_scope(self):
+        self.assertEqual(self.graph.lookup("가상하나정이 임신 중에 괜찮나요?", "pregnancy")["status"], "found")
+        self.assertEqual(self.graph.lookup("가상하나정제를 먹어요", "pregnancy")["status"], "missing")
+        self.assertEqual(self.graph.lookup("같은이름정을 먹어요", "pregnancy")["status"], "ambiguous")
+        self.assertEqual(self.graph.lookup("가상셋정을 먹어요", "pregnancy")["status"], "no_match")
+        self.assertEqual(self.graph.lookup("가상하나정", "unknown")["status"], "invalid")
+
+    def test_examples_keep_only_test_rows_whose_evidence_is_found(self):
+        rows = [
+            {"id": "test_1", "category": "임부금기", "question": "가상하나정을 임신 중에 먹어도 되나요?",
+             "evidence": "[임부금기] 성분A: 둘째 기록", "response_type": "설명"},
+            {"id": "test_2", "category": "임부금기", "question": "가상하나정 괜찮나요?",
+             "evidence": "그래프에 없는 근거", "response_type": "설명"},
+            {"id": "test_3", "category": "기타", "question": "가상하나정", "evidence": "", "response_type": "설명"},
+        ]
+        path = self.root / "test.jsonl"
+        path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+        examples = self.graph.examples(path)
+        self.assertEqual([(e["id"], e["rule_id"]) for e in examples], [("test_1", "rule:a2")])
+
+
+class StreamingServerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "graph.json"
+        path.write_text(json.dumps(GRAPH_DATA, ensure_ascii=False), encoding="utf-8")
+        handler = make_handler(KnowledgeGraph(path), MockModels(delay=0), [])
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def post(self, path, body):
+        request = Request(self.url + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urlopen(request) as response:
+            return response.read().decode("utf-8")
+
+    def test_page_lookup_and_streamed_answer_use_graph_evidence(self):
+        with urlopen(self.url + "/") as response:
+            self.assertIn("학습 전후 실시간 비교", response.read().decode("utf-8"))
+        found = json.loads(self.post("/api/lookup", {"question": "가상하나정 임신 중 괜찮나요?", "kind": "pregnancy"}))
+        self.assertEqual(len(found["rules"]), 2)
+        events = [json.loads(line) for line in self.post(
+            "/api/generate", {"stage": "adapter", "question": "질문", "rule_id": "rule:a2"}).splitlines()]
+        text = "".join(e.get("text", "") for e in events)
+        self.assertIn("학습 후", text)
+        self.assertIn("둘째 기록", text)
+        self.assertTrue(events[-1]["done"])
+
+    def test_generate_rejects_unknown_rule_or_stage(self):
+        for body in [{"stage": "adapter", "question": "질문", "rule_id": "rule:none"},
+                     {"stage": "other", "question": "질문", "rule_id": "rule:a"}]:
+            with self.assertRaises(Exception) as caught:
+                self.post("/api/generate", body)
+            self.assertEqual(caught.exception.code, 400)
+
+
+class ProjectGraphTests(unittest.TestCase):
+    def test_project_examples_are_test_questions_with_their_own_evidence(self):
+        root = Path(__file__).resolve().parents[1]
+        graph = KnowledgeGraph(GRAPH)
+        examples = graph.examples(root / "data/test.jsonl")
+        self.assertGreaterEqual(len(examples), 60)
+        self.assertTrue(all(e["id"].startswith("test_") for e in examples))
+        first = graph.lookup("씨트토린정을 먹으려고 해요. 지금 모모졸액을 사용 중인데 같이 먹어도 괜찮나요?", "interaction")
+        self.assertIn("심바스타틴", first["rules"][0]["evidence"])
+
+
+if __name__ == "__main__":
+    unittest.main()
