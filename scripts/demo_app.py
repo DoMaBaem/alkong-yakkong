@@ -31,6 +31,10 @@ MAX_NEW_TOKENS = 256
 PARTICLE = re.compile(r"(?:이라는|이라고|이랑|하고|에게서|에서는|으로는|까지는|부터는|에서|에게|께서|으로|과는|와는|로는"
                       r"|도|만|랑|과|와|의|은|는|이|가|을|를|에|로|께|부터|까지)(?!\w)")
 ATTACHED = re.compile(r"[.%/+·-]\w")
+# 유형을 고르지 않으면 질문에서 추정한다. 제품이 둘이면 병용, 아니면 임신·나이 표현을 본다.
+PREGNANCY_WORDS = re.compile(r"임신|임부|임산|태아|출산|수유|모유|가임")
+AGE_WORDS = re.compile(r"\d+\s*(?:살|세|개월)|나이|연령|아이|애기|아기|어린이|소아|유아|영아|신생아|청소년|노인|어르신|고령|초등|중학생|고등학생")
+TOGETHER_WORDS = re.compile(r"같이|함께|병용|추가로|복용 중|먹고 있|쓰고 있|처방약|다른 약")
 
 
 def normalize(text):
@@ -86,26 +90,48 @@ class KnowledgeGraph:
                 chosen.append(span)
         return sorted(chosen)
 
-    def lookup(self, question, kind):
-        if kind not in KINDS or not normalize(question):
-            return {"status": "invalid", "message": "제품명이 들어간 질문과 금기 유형을 입력해 주세요.", "rules": []}
+    @staticmethod
+    def guess_kind(question, product_count):
+        if product_count >= 2:
+            return "interaction"
+        for kind, words in [("pregnancy", PREGNANCY_WORDS), ("age", AGE_WORDS), ("interaction", TOGETHER_WORDS)]:
+            if words.search(question):
+                return kind
+        return None
+
+    def lookup(self, question, kind="auto"):
+        if not normalize(question):
+            return {"status": "invalid", "message": "궁금한 약 이름이 들어간 질문을 입력해 주세요.", "rules": []}
         spans = self.recognize(normalize(question))
         found = [{"name": name, "ids": sorted(ids)} for _, _, name, ids in spans]
+        if kind == "auto":
+            kind = self.guess_kind(question, len({i for s in found for i in s["ids"]}))
+            if kind is None:
+                return {"status": "invalid", "products": found, "rules": [],
+                        "message": "같이 먹어도 되는지, 임신 중인지, 나이가 어떻게 되는지 질문에 함께 적어 주세요."}
+        if kind not in KINDS:
+            return {"status": "invalid", "message": "금기 유형을 확인해 주세요.", "rules": []}
+        result = self._lookup(found, kind)
+        return dict(result, kind=kind, kind_label=KINDS[kind])
+
+    def _lookup(self, found, kind):
         ambiguous = next((s for s in found if len(s["ids"]) > 1), None)
         if ambiguous:
             return {"status": "ambiguous", "products": found, "rules": [],
-                    "message": f"‘{ambiguous['name']}’에 품목이 여러 개 연결돼 있어요. 함량이나 제형까지 넣어 주세요."}
+                    "message": f"‘{ambiguous['name']}’이라는 이름의 제품이 여러 개예요. 함량이나 제형까지 적어 주세요."}
         ids = sorted({i for s in found for i in s["ids"]})
         expected = 2 if kind == "interaction" else 1
         if len(ids) != expected:
+            hint = ("함께 먹으려는 두 약의 정확한 제품명을 모두 적어 주세요." if kind == "interaction"
+                    else "약의 정확한 제품명을 하나 적어 주세요.")
             return {"status": "missing", "products": found, "rules": [],
-                    "message": f"{KINDS[kind]} 조회에는 정확한 제품명 {expected}개가 필요해요. 확인된 제품은 {len(ids)}개예요."}
+                    "message": f"{hint} (알아본 제품 {len(ids)}개)"}
         rules = self.by_scope.get(self.scope(kind, ids), [])
         names = " · ".join(self.products.get(i, i) for i in ids)
         if not rules:
             return {"status": "no_match", "products": found, "rules": [],
-                    "message": f"‘{names}’에 해당하는 {KINDS[kind]} 기록을 우리 데이터셋에서 찾지 못했어요."}
-        return {"status": "found", "products": found, "message": f"{names} · {KINDS[kind]} 근거 {len(rules)}건",
+                    "message": f"‘{names}’의 {KINDS[kind]} 기록을 찾지 못했어요. 이 시연은 프로젝트 데이터셋에 있는 기록만 찾을 수 있어요."}
+        return {"status": "found", "products": found, "message": f"{names} · {KINDS[kind]}",
                 "rules": [{"id": r["id"], "source_rule_id": r["source_rule_id"], "evidence": r["evidence"]}
                           for r in rules]}
 
@@ -214,7 +240,7 @@ def make_handler(graph, models, examples):
             except ValueError as error:
                 return self._json(400, {"error": str(error)})
             if self.path == "/api/lookup":
-                return self._json(200, graph.lookup(body.get("question", ""), body.get("kind", "")))
+                return self._json(200, graph.lookup(body.get("question", ""), body.get("kind") or "auto"))
             if self.path != "/api/generate":
                 return self._json(404, {"error": "없는 경로입니다."})
             rule = graph.rules.get(body.get("rule_id"))
@@ -252,99 +278,124 @@ PAGE = r"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>알콩약콩 | 학습 전후 실시간 비교</title>
 <style>
-:root{--ink:#16322e;--muted:#516862;--line:#c6dbd4;--page:#eef5f3;--green:#006755;--base:#39738b;--tuned:#a8642a;
+:root{--ink:#14302b;--muted:#5b716b;--line:#d3e3dd;--page:#f3f8f6;--green:#00745f;--deep:#0a3933;--base:#3d7690;--tuned:#b06a2c;
 font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);line-height:1.6}
-header{background:#0a3933;color:#fff;padding:20px clamp(16px,4vw,48px)}header h1{margin:0;font-size:1.7rem;letter-spacing:-.03em}
-header p{margin:4px 0 0;color:#cfe8e0;font-size:.92rem}main{max-width:1280px;margin:0 auto;padding:20px clamp(16px,4vw,48px) 48px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
-label{font-weight:700;font-size:.9rem}textarea,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;color:inherit;background:#fff}
-textarea{min-height:76px;resize:vertical}.row{display:grid;grid-template-columns:1fr 200px;gap:12px;margin-top:6px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-button{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--green);color:#fff;font-weight:700}
-button.secondary{background:#e3eeea;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
-#status{color:var(--muted);font-size:.92rem}#status[data-state=found]{color:var(--green)}#status[data-state=error]{color:#a33}
-.evidence{margin-top:14px}.evidence pre{white-space:pre-wrap;background:#f4f8f7;border:1px solid var(--line);border-radius:8px;padding:12px;margin:6px 0 0;font:inherit;font-size:.93rem}
-#rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#rules button{background:#e3eeea;color:var(--ink);font-weight:500;padding:5px 10px;font-size:.85rem}
-#rules button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 56px}
+.hero{text-align:center;padding:56px 0 26px}.brand{color:var(--green);font-weight:800;letter-spacing:.02em}
+.hero h1{margin:6px 0 10px;font-size:clamp(2rem,4.6vw,3.1rem);letter-spacing:-.045em;line-height:1.2}
+.tips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:.95rem}
+.tips li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.search{display:flex;gap:10px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 10px 10px 22px;
+box-shadow:0 10px 30px rgba(10,57,51,.08);transition:border-color .15s}.search:focus-within{border-color:var(--green)}
+.search textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:1.2rem;line-height:1.5;padding:10px 0;min-height:64px;color:inherit;background:transparent}
+.search button{align-self:flex-end;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;padding:13px 26px;cursor:pointer}
+.search button:disabled{opacity:.45;cursor:not-allowed}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.kinds{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted)}
+.kinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.kinds button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.picker{position:relative}.picker>button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:.92rem;color:var(--ink);cursor:pointer}
+.panel{position:absolute;right:0;top:calc(100% + 6px);width:min(620px,92vw);max-height:340px;overflow-y:auto;background:#fff;border:1px solid var(--line);
+border-radius:14px;box-shadow:0 14px 34px rgba(10,57,51,.16);z-index:5;padding:6px}
+.panel h3{position:sticky;top:-6px;margin:0;background:#fff;padding:8px 10px 4px;font-size:.8rem;color:var(--muted)}
+.panel button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;font:inherit;font-size:.93rem;color:var(--ink);cursor:pointer}
+.panel button:hover,.panel button:focus-visible{background:#eef6f3;outline:0}
+.panel .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{flex:none;font-size:.75rem;border-radius:6px;padding:1px 7px;background:#e7f1ee;color:var(--green)}
+#status{margin:22px 0 0;text-align:center;color:var(--muted);min-height:1.6em}#status[data-state=error]{color:#b03a2e}
+.evidence{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 18px}
+.evidence b{font-size:.85rem;color:var(--green)}.evidence pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;font-size:.95rem}
+#rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#rules button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+#rules button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.answer{border-top:5px solid var(--base)}.answer.adapter{border-top-color:var(--tuned)}
-.answer h2{margin:0;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.answer h2 small{font-weight:500;color:var(--muted);font-size:.85rem}
-.answer .text{white-space:pre-wrap;min-height:180px;margin-top:10px;font-size:1rem}
+.answer{background:#fff;border:1px solid var(--line);border-top:6px solid var(--base);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
+.answer.adapter{border-top-color:var(--tuned)}.answer header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.answer h2{margin:0;font-size:1.15rem}.answer h2 span{font-weight:500;color:var(--muted);font-size:.9rem;margin-left:4px}
+.answer small{color:var(--muted);font-variant-numeric:tabular-nums}
+.answer .text{flex:1;white-space:pre-wrap;min-height:200px;margin-top:10px;font-size:1.04rem}
 .answer .text.waiting{color:var(--muted)}.cursor::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--muted)}
-@keyframes blink{50%{opacity:0}}.meta{font-size:.82rem;color:var(--muted);margin-top:8px}
-footer{margin-top:18px;font-size:.82rem;color:var(--muted)}
-@media(max-width:820px){.row,.answers{grid-template-columns:1fr}}
-</style></head><body>
-<header><h1>알콩약콩 · 학습 전후 실시간 비교</h1>
-<p>같은 질문과 지식그래프에서 찾은 같은 DUR 근거를 두 모델에 넣습니다 · <span id="model"></span></p></header>
-<main>
-<section class="card">
-  <label for="example">Test 문항 예시 (학습에 쓰지 않은 질문)</label>
-  <select id="example"><option value="">직접 입력하거나 예시를 고르세요</option></select>
-  <div class="row">
-    <div><label for="question">질문</label><textarea id="question" placeholder="제품명이 들어간 질문을 입력하세요"></textarea></div>
-    <div><label for="kind">금기 유형</label><select id="kind">
-      <option value="interaction">병용금기</option><option value="pregnancy">임부금기</option><option value="age">특정연령대금기</option></select></div>
+@keyframes blink{50%{opacity:0}}
+.again{align-self:flex-start;margin-top:10px;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:0}
+.again:disabled{opacity:.4;cursor:not-allowed}
+footer{margin-top:26px;text-align:center;font-size:.8rem;color:var(--muted)}
+@media(max-width:760px){.answers{grid-template-columns:1fr}.search{flex-direction:column}.search button{align-self:stretch}}
+</style></head><body><main>
+<section class="hero">
+  <div class="brand">알콩약콩</div>
+  <h1>약 먹기 전에, 먹어도 되는지 먼저 물어보세요!</h1>
+  <ul class="tips"><li>약 이름은 정확하게</li><li>같이 먹어도 되는지</li><li>임신 중 복용</li><li>아이 나이별 복용</li></ul>
+</section>
+<form class="search" id="form">
+  <textarea id="question" rows="2" placeholder="예) 씨트토린정을 먹으려고 해요. 지금 모모졸액을 사용 중인데 같이 먹어도 괜찮나요?" aria-label="질문"></textarea>
+  <button id="ask" type="submit">질문하기</button>
+</form>
+<div class="under">
+  <div class="kinds" role="group" aria-label="금기 유형">유형
+    <button type="button" data-kind="auto" aria-pressed="true">자동</button><button type="button" data-kind="interaction" aria-pressed="false">같이 복용</button>
+    <button type="button" data-kind="pregnancy" aria-pressed="false">임신</button><button type="button" data-kind="age" aria-pressed="false">나이</button></div>
+  <div class="picker"><button type="button" id="open" aria-expanded="false">예시 질문 고르기 ▾</button>
+    <div class="panel" id="panel" hidden></div></div>
+</div>
+<p id="status"></p>
+<section id="result" hidden>
+  <div class="evidence"><b>지식그래프에서 찾은 DUR 근거 · 두 모델에 똑같이 전달해요</b><div id="rules"></div><pre id="evidence"></pre></div>
+  <div class="answers">
+    <article class="answer base"><header><h2>Kanana<span>학습 전</span></h2><small id="base-time"></small></header>
+      <div class="text waiting" id="base-text"></div><button type="button" class="again" data-stage="base">이 답변만 다시 생성</button></article>
+    <article class="answer adapter"><header><h2>Kanana r32<span>학습 후</span></h2><small id="adapter-time"></small></header>
+      <div class="text waiting" id="adapter-text"></div><button type="button" class="again" data-stage="adapter">이 답변만 다시 생성</button></article>
   </div>
-  <div class="actions"><button id="lookup" type="button" class="secondary">근거 찾기</button>
-    <button id="both" type="button" disabled>두 모델 답변 생성</button><span id="status"></span></div>
-  <div class="evidence" id="evidence-box" hidden><label>지식그래프 DUR 근거 (두 모델에 똑같이 전달)</label>
-    <div id="rules"></div><pre id="evidence"></pre></div>
 </section>
-<section class="answers">
-  <article class="card answer base"><h2>Kanana 학습 전 <small id="base-time"></small></h2>
-    <div class="text waiting" id="base-text">근거를 찾은 뒤 답변을 생성하세요.</div>
-    <div class="actions"><button type="button" class="secondary one" data-stage="base" disabled>이 모델만 생성</button></div></article>
-  <article class="card answer adapter"><h2>Kanana r32 학습 후 <small id="adapter-time"></small></h2>
-    <div class="text waiting" id="adapter-text">근거를 찾은 뒤 답변을 생성하세요.</div>
-    <div class="actions"><button type="button" class="secondary one" data-stage="adapter" disabled>이 모델만 생성</button></div></article>
-</section>
-<footer>탐욕적 디코딩 · 최대 256토큰 · seed 42 · 정량 평가와 같은 프롬프트. 근거는 프로젝트 QA 데이터셋에 포함된 제품만 찾을 수 있습니다. 의료 판단을 대신하지 않습니다.</footer>
+<footer><span id="model"></span> · 예시는 학습에 쓰지 않은 Test 문항이에요 · 이 시연은 의료 판단을 대신하지 않아요</footer>
 </main>
 <script>
 const MODEL = __MODEL__;
 const $ = id => document.getElementById(id);
+const LABELS = {interaction: "같이 복용", pregnancy: "임신", age: "나이"};
 $("model").textContent = MODEL;
-let examples = [], current = null, busy = false;
-const buttons = () => [$("both"), ...document.querySelectorAll("button.one")];
+let examples = [], current = null, busy = false, kind = "auto";
 function setStatus(text, state) { $("status").textContent = text; $("status").dataset.state = state || ""; }
-function setBusy(value) { busy = value; $("lookup").disabled = value; for (const b of buttons()) b.disabled = value || !current; }
-function resetAnswers(text) {
-  for (const stage of ["base", "adapter"]) { $(stage + "-text").textContent = text; $(stage + "-text").className = "text waiting"; $(stage + "-time").textContent = ""; }
+function setBusy(value) {
+  busy = value; $("ask").disabled = value;
+  for (const b of document.querySelectorAll(".again")) b.disabled = value || !current;
 }
+function setKind(value) { kind = value; for (const b of document.querySelectorAll(".kinds button")) b.setAttribute("aria-pressed", String(b.dataset.kind === value)); }
+function clearAnswer(stage, text) { const box = $(stage + "-text"); box.textContent = text || ""; box.className = "text waiting"; $(stage + "-time").textContent = ""; }
 function choose(rule) {
   current = rule; $("evidence").textContent = rule.evidence;
   for (const b of $("rules").children) b.setAttribute("aria-pressed", String(b.dataset.id === rule.id));
 }
-async function lookup(preferred) {
-  current = null; $("evidence-box").hidden = true; setBusy(true); resetAnswers("근거를 찾은 뒤 답변을 생성하세요.");
+async function ask(preferred, forcedKind) {
+  if (busy) return;
+  const question = $("question").value.trim();
+  if (!question) { $("question").focus(); setStatus("궁금한 약 이름이 들어간 질문을 입력해 주세요.", "error"); return; }
+  current = null; $("result").hidden = true; setBusy(true); setStatus("지식그래프에서 근거를 찾고 있어요…");
+  let result;
   try {
     const response = await fetch("/api/lookup", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question: $("question").value, kind: $("kind").value})});
-    const result = await response.json();
-    setStatus(result.message || result.error, result.status === "found" ? "found" : "error");
-    if (result.status === "found") {
-      $("rules").replaceChildren();
-      if (result.rules.length > 1) for (const rule of result.rules) {
-        const b = document.createElement("button"); b.type = "button"; b.dataset.id = rule.id; b.textContent = rule.source_rule_id;
-        b.addEventListener("click", () => { if (!busy) { choose(rule); resetAnswers("근거를 바꿨어요. 답변을 다시 생성하세요."); } });
-        $("rules").append(b);
-      }
-      choose(result.rules.find(r => r.id === preferred) || result.rules[0]); $("evidence-box").hidden = false;
-    }
-  } catch (error) { setStatus("조회 실패: " + error, "error"); }
-  setBusy(false);
+      body: JSON.stringify({question, kind: forcedKind || kind})});
+    result = await response.json();
+  } catch (error) { setStatus("근거를 찾지 못했어요: " + error, "error"); setBusy(false); return; }
+  if (result.status !== "found") { setStatus(result.message || result.error, "error"); setBusy(false); return; }
+  setStatus(result.message);
+  $("rules").replaceChildren();
+  if (result.rules.length > 1) for (const rule of result.rules) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.id = rule.id; b.textContent = rule.source_rule_id;
+    b.addEventListener("click", () => { if (!busy) { choose(rule); generate(["base", "adapter"]); } });
+    $("rules").append(b);
+  }
+  choose(result.rules.find(r => r.id === preferred) || result.rules[0]);
+  $("result").hidden = false;
+  await generate(["base", "adapter"], true);
 }
-async function generate(stage) {
+async function stream(stage) {
   const box = $(stage + "-text"), timer = $(stage + "-time");
-  box.textContent = ""; box.className = "text cursor"; timer.textContent = "생성 중…";
+  box.textContent = ""; box.className = "text cursor"; timer.textContent = "0.0초";
   const started = performance.now();
   const tick = setInterval(() => { timer.textContent = ((performance.now() - started) / 1000).toFixed(1) + "초"; }, 100);
   try {
     const response = await fetch("/api/generate", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({stage, question: $("question").value, rule_id: current.id})});
+      body: JSON.stringify({stage, question: $("question").value.trim(), rule_id: current.id})});
     if (!response.ok) throw new Error((await response.json()).error);
     const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = "";
     for (;;) {
@@ -360,30 +411,36 @@ async function generate(stage) {
   } catch (error) { box.textContent += "\n[오류] " + error.message; timer.textContent = "실패"; }
   clearInterval(tick); box.className = "text";
 }
-async function run(stages) {
-  if (!current || busy) return; setBusy(true);
-  for (const stage of ["base", "adapter"]) if (!stages.includes(stage)) { $(stage + "-text").textContent = ""; $(stage + "-time").textContent = ""; }
-  for (const stage of stages) await generate(stage);
+async function generate(stages, locked) {
+  if (!current || (busy && !locked)) return;
+  setBusy(true);
+  for (const stage of stages) clearAnswer(stage, "차례를 기다리는 중…");
+  for (const stage of stages) await stream(stage);
   setBusy(false);
 }
-$("lookup").addEventListener("click", () => lookup());
-$("both").addEventListener("click", () => run(["base", "adapter"]));
-for (const b of document.querySelectorAll("button.one")) b.addEventListener("click", () => run([b.dataset.stage]));
-$("question").addEventListener("input", () => { current = null; setBusy(false); });
-$("kind").addEventListener("change", () => { current = null; setBusy(false); });
-$("example").addEventListener("change", () => {
-  const ex = examples.find(e => e.id === $("example").value); if (!ex) return;
-  $("question").value = ex.question; $("kind").value = ex.kind; lookup(ex.rule_id);
+$("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
+$("question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(); }
 });
+for (const b of document.querySelectorAll(".kinds button")) b.addEventListener("click", () => setKind(b.dataset.kind));
+for (const b of document.querySelectorAll(".again")) b.addEventListener("click", () => generate([b.dataset.stage]));
+function togglePanel(open) { $("panel").hidden = !open; $("open").setAttribute("aria-expanded", String(open)); }
+$("open").addEventListener("click", event => { event.stopPropagation(); togglePanel($("panel").hidden); });
+document.addEventListener("click", event => { if (!$("panel").contains(event.target)) togglePanel(false); });
+document.addEventListener("keydown", event => { if (event.key === "Escape") togglePanel(false); });
 fetch("/api/examples").then(r => r.json()).then(list => {
-  examples = list; const labels = {interaction: "병용금기", pregnancy: "임부금기", age: "특정연령대금기"};
-  for (const [kind, label] of Object.entries(labels)) {
-    const group = document.createElement("optgroup"); group.label = label;
-    for (const ex of list.filter(e => e.kind === kind)) {
-      const option = document.createElement("option"); option.value = ex.id;
-      option.textContent = ex.id + " · " + ex.response_type + " · " + ex.question; group.append(option);
+  examples = list;
+  for (const [k, label] of Object.entries(LABELS)) {
+    const items = list.filter(e => e.kind === k); if (!items.length) continue;
+    const head = document.createElement("h3"); head.textContent = label + " · " + items.length + "개"; $("panel").append(head);
+    for (const ex of items) {
+      const b = document.createElement("button"); b.type = "button"; b.title = ex.question;
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = ex.response_type;
+      const q = document.createElement("span"); q.className = "q"; q.textContent = ex.question;
+      b.append(tag, q);
+      b.addEventListener("click", () => { togglePanel(false); $("question").value = ex.question; ask(ex.rule_id, ex.kind); });
+      $("panel").append(b);
     }
-    $("example").append(group);
   }
 });
 </script></body></html>

@@ -46,6 +46,13 @@ class GraphLookupTests(unittest.TestCase):
         self.assertEqual(self.graph.lookup("가상셋정을 먹어요", "pregnancy")["status"], "no_match")
         self.assertEqual(self.graph.lookup("가상하나정", "unknown")["status"], "invalid")
 
+    def test_automatic_kind_from_product_count_and_question_words(self):
+        self.assertEqual(self.graph.lookup("가상둘액이랑 가상하나정 괜찮아요?")["kind"], "interaction")
+        self.assertEqual(self.graph.lookup("임신 중인데 가상하나정 먹어도 돼요?")["kind"], "pregnancy")
+        together = self.graph.lookup("다른 약을 먹고 있는데 가상하나정을 같이 먹어도 되나요?")
+        self.assertEqual((together["kind"], together["status"]), ("interaction", "missing"))
+        self.assertEqual(self.graph.lookup("가상하나정 괜찮아요?")["status"], "invalid")
+
     def test_examples_keep_only_test_rows_whose_evidence_is_found(self):
         rows = [
             {"id": "test_1", "category": "임부금기", "question": "가상하나정을 임신 중에 먹어도 되나요?",
