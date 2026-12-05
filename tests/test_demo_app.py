@@ -7,7 +7,7 @@ import threading
 import unittest
 from urllib.request import Request, urlopen
 
-from scripts.demo_app import GRAPH, KnowledgeGraph, MockModels, make_handler
+from scripts.demo_app import GRAPH, KnowledgeGraph, MockModels, make_handler, render_page
 
 GRAPH_DATA = {
     "product_aliases": {"가상하나정": ["1"], "가상둘액": ["2"], "같은이름정": ["3", "4"], "가상셋정": ["5"]},
@@ -127,6 +127,20 @@ class StreamingServerTests(unittest.TestCase):
             with self.assertRaises(Exception) as caught:
                 self.post("/api/generate", body)
             self.assertEqual(caught.exception.code, 400)
+
+
+class PageFileTests(unittest.TestCase):
+    def test_page_is_read_again_on_every_request(self):
+        with tempfile.TemporaryDirectory() as temp:
+            page = Path(temp) / "page.html"
+            page.write_text("<p>first</p><script>const MODEL = __MODEL__;</script>", encoding="utf-8")
+            self.assertEqual(render_page(page, "모델"), (200, '<p>first</p><script>const MODEL = "모델";</script>'))
+            page.write_text("<p>second</p>", encoding="utf-8")
+            self.assertEqual(render_page(page, "모델")[1], "<p>second</p>")
+            page.unlink()
+            code, body = render_page(page, "모델")
+            self.assertEqual(code, 500)
+            self.assertIn("시연 화면 파일을 읽지 못했습니다", body)
 
 
 class ProjectGraphTests(unittest.TestCase):
