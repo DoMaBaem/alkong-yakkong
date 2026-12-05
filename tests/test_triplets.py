@@ -76,6 +76,23 @@ class TripletProtocolTest(unittest.TestCase):
             trip.summarize(args)
         self.assertFalse(self.summary.exists())
 
+    def test_extra_rank_candidates_are_summarized(self):
+        review = self.root / "rank-review"
+        preds = self.root / "predictions.jsonl"
+        trip.review(SimpleNamespace(frozen=self.frozen, before=preds, after=preds, before_model="left",
+                                    after_model="right", candidate=[("r8", str(preds), "right")], out=review))
+        path = review / "annotations.jsonl"
+        sheet = trip.lines(path)
+        for row in sheet:
+            row["action_ok"] = bool(row["prediction"])
+            row["condition_coverage"] = [bool(row["prediction"])] * len(row["required_conditions"])
+        path.unlink()
+        trip.dump(path, sheet, jsonl=True)
+        trip.summarize(SimpleNamespace(review=review, out=self.summary))
+        summary = json.loads(self.summary.read_text())["stages"]
+        self.assertEqual(list(summary), ["before", "after", "r8"])
+        self.assertEqual(summary["r8"]["all_three_success_n"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

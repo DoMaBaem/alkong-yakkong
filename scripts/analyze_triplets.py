@@ -171,7 +171,8 @@ def summarize(args):
         raise ValueError("The annotation sheet contains omitted or unexpected IDs")
     rows = {}
     swap = secret["frozen"].get("diagnostic") == "evidence_swap"
-    stages = secret.get("candidates", {"before": {}, "after": {}})
+    # The key records every reviewed condition (before, after, r8, r16, ...) on its items.
+    stages = list(dict.fromkeys(meta["stage"] for meta in key.values()))
     for stage in stages:
         by_set = {}
         missed = total = misapplied = 0
