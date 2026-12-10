@@ -27,7 +27,7 @@
 - Faithfulness 뒤의 괄호는 유효 채점 문항 수입니다. 두 상태에서 모두 채점된 84문항(9개 원천 그룹)을 같은 ID끼리 짝지어 그룹 단위 양측 순열검정을 했고, 평균 차이는 **+0.515**(p = 0.0039)였습니다. [Test 결과 CSV](results/final-seed42/test.csv) · [대응 분석 JSON](results/final-seed42/analysis/paired/paired_faithfulness.json)
 - 판단 보류 문항 29개 가운데 실패→성공 9건, 성공→실패 1건입니다. [판단 보류 전환 JSON](results/final-seed42/analysis/paired/deferral.json)
 - 금기 유형별 Faithfulness(학습 후)는 병용 0.977, 연령 0.971, 임부 0.902, 기타 0.800입니다. [유형별 CSV](results/final-seed42/test/tuned/by_category.csv)
-- 블라인드 판독에서 기대 응답 유형(설명, 추가 질문, 판단 보류)과 일치한 답변은 학습 전 36/100건, 학습 후 74/100건이었습니다. 문항 배치는 고정 시드로 재현했으며, 서버 원본 판독 키와의 대조는 남아 있습니다. [혼동행렬](results/final-seed42/analysis/behavior-scores/confusion.csv) · [판독 자료](results/final-seed42/analysis/review-sheets/README.md)
+- 블라인드 판독에서 기대 응답 유형(설명, 추가 질문, 판단 보류)과 일치한 답변은 학습 전 36/100건, 학습 후 74/100건이었습니다. 서버 원본 판독 키로 집계한 결과와 일치합니다. [혼동행렬](results/final-seed42/analysis/behavior-scores/confusion.csv) · [판독 자료](results/final-seed42/analysis/review-sheets/README.md)
 
 **한계: 근거 교체 실험.** Validation 설명 문항에 다른 약의 DUR 근거를 넣었을 때, 그 근거를 질문 속 약에 잘못 적용한 응답이 학습 전 14/39건에서 r32 32/39건으로 늘었습니다. 학습 후 모델은 주어진 근거를 그대로 따르는 경향이 강해지므로, 질문 속 약물과 조회한 근거의 적용 대상이 일치하는지 앞 단계에서 확인해야 합니다. 데모가 지식그래프로 근거를 조회하는 이유이기도 합니다. [근거 교체 분석](https://docs.google.com/document/d/1sbQ0Y9Mh-w4vWR9Q0mH16GCaKOJ-rm2h74yIp7-LLPw/edit?tab=t.0#heading=h.jzco3kevqm94)
 

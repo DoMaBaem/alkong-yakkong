@@ -10,7 +10,7 @@ Drive에서 받은 검수 완료 엑셀 3개의 바이트를 그대로 보관했
 
 ## 행동유형 집계
 
-[혼동행렬](../behavior-scores/confusion.csv)은 동결 Test 문항을 ID순으로 정렬하고 `response_behavior.py prepare`와 동일하게 학습 전·후 행을 배치한 뒤 시드 42로 섞어 재현했다. 재현한 `R0001`–`R0200`의 질문이 엑셀과 모두 일치했으며, 저장소의 `response_behavior.py summarize`로 집계했다. 기대 유형과 일치한 답변은 학습 전 36/100건, 학습 후 74/100건이었다. 원본 서버 키와의 일치 여부는 확인 대기 중이다.
+[혼동행렬](../behavior-scores/confusion.csv)은 동결 Test 문항을 ID순으로 정렬하고 `response_behavior.py prepare`와 동일하게 학습 전·후 행을 배치한 뒤 시드 42로 섞어 재현했다. 재현한 `R0001`–`R0200`의 질문이 엑셀과 모두 일치했으며, 저장소의 `response_behavior.py summarize`로 집계했다. 기대 유형과 일치한 답변은 학습 전 36/100건, 학습 후 74/100건이었다. 서버 원본 판독 키로 집계한 결과와 일치한다.
 
 ## 서버에서 남은 집계
 
